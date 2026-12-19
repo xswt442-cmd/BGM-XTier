@@ -2,7 +2,7 @@
 
 ## 环境
 
-- Node.js 20.19 或更高版本
+- Node.js 22.19 或更高版本
 - pnpm 10.18.3，版本由 `package.json` 的 `packageManager` 固定
 
 ## 常用命令
@@ -19,20 +19,11 @@
 
 运行单个测试文件可用 `pnpm exec vitest run tests/unit/messages.test.ts`。
 
-## Windows 构建
-
-`@sveltejs/adapter-vercel` 在 Windows 上创建悬空目录软链时可能失败。只验证前端产物时，先设置 `SKIP_VERCEL_ADAPTER=1` 再构建。
-
-```powershell
-$env:SKIP_VERCEL_ADAPTER = '1'
-pnpm build
-```
-
-`playwright.config.ts` 已为 Windows 的 E2E 构建设置该变量。CI 和 Vercel 使用完整 adapter 构建。
-
 ## 检查与发布
 
 - `.github/workflows/ci.yml` 运行格式检查、类型检查、单测、构建和 E2E。
 - `.githooks/pre-push` 只运行 `pnpm check` 和 `pnpm test:unit`。不要在推送钩子里加入 Playwright。
-- 日常开发在 `dev` 分支进行。推送 `main` 会触发 Vercel 部署，只有明确要求发布时才操作 `main`。
+- 日常开发在 `dev` 分支进行。建议先确认 `dev` 的 CI 通过，再将 `main` 快进到该提交并推送。
+- Cloudflare Workers Builds 只监听 `main`，在仓库根目录运行 `pnpm build` 和 `pnpm exec wrangler deploy`，将 Worker `bgm-xtier` 发布到 `bgm-xtier.xswt.fyi`。构建与 GitHub Actions 独立运行，发布结果以 Cloudflare 的部署记录为准。
+- 在已登录 Cloudflare 的环境中可用 `pnpm run deploy` 手动发布。旧站保留在 Vercel，`vercel.json` 关闭 Git 自动部署。
 - 生成目录和本地记录不提交，包括 `node_modules/`、`.svelte-kit/`、`src/lib/paraglide/`、`testplace/` 和 `dev-docs/`。

@@ -112,7 +112,7 @@ export async function exportTierImage(node: HTMLElement, options: TierImageExpor
 			renderMs,
 			'tier image render timed out',
 		);
-		downloadDataUrl(`bgm-xswtier-${compactStamp()}.${format}`, dataUrl);
+		downloadDataUrl(`bgm-xtier-${compactStamp()}.${format}`, dataUrl);
 	} finally {
 		host.remove();
 	}

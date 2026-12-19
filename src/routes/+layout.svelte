@@ -16,7 +16,7 @@
 		// 双轴主题类 + 语言 attr 挂到 <html>
 		applyTheme();
 		document.documentElement.lang = locale.current;
-		// 生产环境：全局错误上报到同源 /api/log（服务端落 Vercel 日志），静默失败不干扰使用
+		// 生产环境：全局错误上报到同源 /api/log（服务端落 Workers 日志），静默失败不干扰使用
 		if (import.meta.env.PROD) {
 			const report = createErrorReporter((payload) => {
 				try {
@@ -50,7 +50,7 @@
 		<header
 			class="neon-border sticky top-0 z-40 flex min-h-14 flex-col items-stretch gap-2 border-b-2 border-border bg-background/90 px-3 py-2 backdrop-blur sm:h-14 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-0"
 		>
-			<a href="/" class="font-pixel whitespace-nowrap text-xs tracking-wider text-foreground">BGM-xswtier</a>
+			<a href="/" class="font-pixel whitespace-nowrap text-xs tracking-wider text-foreground">BGM-XTier</a>
 			<StatusBar showToggle />
 		</header>
 	{/if}

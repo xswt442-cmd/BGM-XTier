@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://bgm-xswtier.xswt.fyi/sitemap.xml
+Sitemap: https://bgm-xtier.xswt.fyi/sitemap.xml

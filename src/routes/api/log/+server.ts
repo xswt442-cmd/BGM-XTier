@@ -1,7 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
-// 前端错误上报接收端：serverless 无持久化，落地为结构化 stderr → Vercel 日志面板可查。
+// 前端错误上报接收端：serverless 无持久化，落地为结构化 stderr → Workers 日志面板可查。
 // 仅接受受限形状的小 JSON；聚合与限流由客户端负责（去重 + 单会话上限）。
 const MAX_BODY = 4_000;
 

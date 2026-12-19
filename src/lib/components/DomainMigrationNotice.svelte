@@ -34,7 +34,7 @@
 		);
 		const link = document.createElement('a');
 		link.href = blobUrl;
-		link.download = `bgm-xswtier-origin-backup-${new Date().toISOString().slice(0, 10)}.json`;
+		link.download = `bgm-xtier-origin-backup-${new Date().toISOString().slice(0, 10)}.json`;
 		link.click();
 		URL.revokeObjectURL(blobUrl);
 		status = m.domain_migration_exported();

@@ -51,7 +51,7 @@
 				filter: (node) => !(node instanceof HTMLElement && node.hasAttribute('data-export-exclude')),
 			});
 			const link = document.createElement('a');
-			link.download = `bgm-xswtier-profile-${new Date().toISOString().slice(0, 16).replace(/[-T:]/g, '')}.png`;
+			link.download = `bgm-xtier-profile-${new Date().toISOString().slice(0, 16).replace(/[-T:]/g, '')}.png`;
 			link.href = dataUrl;
 			link.click();
 			statusMessage = m.export_png_success();

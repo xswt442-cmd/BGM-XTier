@@ -1,5 +1,5 @@
 // 生产环境轻量错误上报：全局 error / unhandledrejection 钩子，
-// 同一错误（消息+首行堆栈）去重、单会话限量，发往同源 /api/log（服务端落 Vercel 日志）。
+// 同一错误（消息+首行堆栈）去重、单会话限量，发往同源 /api/log（服务端落 Workers 日志）。
 // 刻意最小化：不收集任何 localStorage 内容，消息截断 500 字符。
 
 const MAX_REPORTS = 10;

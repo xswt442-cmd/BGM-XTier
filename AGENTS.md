@@ -1,14 +1,14 @@
 # Agent guide
 
-BGM-xswtier is an anime tier-list builder for Bangumi: load entries by keyword, index
+BGM-XTier is an anime tier-list builder for Bangumi: load entries by keyword, index
 ID, or username, then drag them into tiers. Ranking data lives in the browser — there
 is no account, no database, and no application backend. That constraint is
 load-bearing, and it decides most of the "do not" rules below.
 
 ## Workflow
 
-- Develop on `dev`. Pushing `main` deploys, so treat `dev -> main -> push` as a
-  deployment action that needs an explicit request.
+- Develop on `dev`. A push to `main` deploys to Cloudflare Workers. Push `main` or run
+  `pnpm run deploy` only when explicitly asked to publish.
 - Commit subjects: capitalized type plus a Chinese summary (`Feat:`, `Fix:`, `Docs:`).
 - Commit with `git commit --only <paths>` — never `git add -A`.
 - Do not commit, push, or tag unless asked.
@@ -48,7 +48,7 @@ load-bearing, and it decides most of the "do not" rules below.
 - **The visual system is three independent axes** — color, ambient VFX, interaction
   feedback — freely combinable. Do not merge them.
 - **Offline is a design constraint**: fonts are self-hosted, never linked externally.
-- UI copy uses the name `BGM-xswtier`; the Chinese term is 动漫, not 番剧.
+- UI copy uses the name `BGM-XTier`; the Chinese term is 动漫, not 番剧.
 - Responsive is a requirement rather than a polish pass: multi-column on desktop,
   drawer on tablet, single column on phone. Rounded corners and soft shadows, never
   heavy black outlines.

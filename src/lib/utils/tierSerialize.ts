@@ -106,7 +106,7 @@ export function exportJSON(store: TierStore): string {
 		{
 			...store,
 			version: 1,
-			app: 'bgm-xswtier',
+			app: 'bgm-xtier',
 			type: 'tier-list',
 			exportedAt: new Date().toISOString(),
 		},

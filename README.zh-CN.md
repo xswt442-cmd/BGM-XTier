@@ -2,12 +2,12 @@
 
 ---
 
-# BGM-xswtier
+# BGM-XTier
 
 Bangumi 动漫 Tier 排名工具。支持关键词搜索、按目录 ID / 用户名加载条目，拖拽到各档位排名，排名自动保存在本地浏览器，无需账号与数据库。服务端只有几个轻量 serverless 端点（封面图代理、错误上报、p1 接口转发），用于绕开上游的 CORS 限制。
 
-[![License: MIT](https://img.shields.io/github/license/xswt442-cmd/BGM-xswtier)](LICENSE)
-[![Live Demo](https://img.shields.io/badge/demo-bgm--xswtier-black?logo=vercel&logoColor=white)](https://bgm-xswtier.xswt.fyi/)
+[![License: MIT](https://img.shields.io/github/license/xswt442-cmd/BGM-XTier)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/demo-bgm--xtier-black?logo=cloudflare&logoColor=white)](https://bgm-xtier.xswt.fyi/)
 [![Framework](https://img.shields.io/badge/SvelteKit-5-FF3E00?logo=svelte&logoColor=white)](https://kit.svelte.dev)
 
 ## 功能特性
@@ -25,7 +25,7 @@ Bangumi 动漫 Tier 排名工具。支持关键词搜索、按目录 ID / 用户
 
 ## 快速开始
 
-**环境要求：** Node.js ≥ 20.19 与 pnpm。
+**环境要求：** Node.js ≥ 22.19 与 pnpm。
 
 ```bash
 pnpm install   # 安装依赖
@@ -58,11 +58,11 @@ pnpm build     # 生产构建
 | 数据    | openapi-fetch · @tanstack/svelte-query · p-limit       |
 | 拖拽    | svelte-dnd-action                                      |
 | 持久化  | svelte-persisted-store（localStorage）                 |
-| 部署    | @sveltejs/adapter-vercel                               |
+| 部署    | @sveltejs/adapter-cloudflare                           |
 
 ## 部署
 
-推送 `main` 分支触发 Vercel 自动部署；日常开发在 `dev` 分支进行。
+日常开发使用 `dev` 分支。推送到 `main` 后，Cloudflare Workers Builds 自动构建并发布到 [bgm-xtier.xswt.fyi](https://bgm-xtier.xswt.fyi/)。
 
 ## 许可证
 

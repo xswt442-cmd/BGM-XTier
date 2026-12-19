@@ -14,7 +14,7 @@
 	<div class="flex min-w-0 flex-1 flex-col items-center justify-center gap-9 px-4 py-10">
 		<!-- 盒装像素标题 -->
 		<div class="pixel-border neon-border bg-chart-2 px-10 py-4">
-			<h1 class="font-pixel neon-text text-xl text-black sm:text-2xl">BGM-XSWTIER</h1>
+			<h1 class="font-pixel neon-text text-xl text-black sm:text-2xl">BGM-XTIER</h1>
 		</div>
 
 		<!-- 闪烁光标 + 标语 -->

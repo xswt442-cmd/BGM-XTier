@@ -211,7 +211,7 @@
 		if (!hasSessionItems) return;
 		try {
 			const json = exportJSON(tierData.snapshot());
-			downloadTextFile(`bgm-xswtier-tier-${dateStamp()}.json`, json, 'application/json');
+			downloadTextFile(`bgm-xtier-tier-${dateStamp()}.json`, json, 'application/json');
 			statusMessage = m.export_json_success();
 		} catch {
 			statusMessage = m.export_json_failed();
@@ -224,9 +224,9 @@
 		const store = tierData.snapshot();
 		const stamp = dateStamp();
 		if (format === 'markdown') {
-			downloadTextFile(`bgm-xswtier-${stamp}.md`, toMarkdown(store), 'text/markdown');
+			downloadTextFile(`bgm-xtier-${stamp}.md`, toMarkdown(store), 'text/markdown');
 		} else {
-			downloadTextFile(`bgm-xswtier-${stamp}.bbcode.txt`, toBBCode(store));
+			downloadTextFile(`bgm-xtier-${stamp}.bbcode.txt`, toBBCode(store));
 		}
 		statusMessage = m.export_file_success();
 	}

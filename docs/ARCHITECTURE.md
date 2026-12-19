@@ -1,6 +1,6 @@
 # 架构与边界
 
-BGM-xswtier 是 SvelteKit 单页应用。排名数据只保存在浏览器 localStorage，线上只有少量无状态 serverless 路由用于跨域访问和错误收集。
+BGM-XTier 是 SvelteKit 单页应用。排名数据只保存在浏览器 localStorage，线上只有少量无状态 serverless 路由用于跨域访问和错误收集。
 
 ## 目录职责
 

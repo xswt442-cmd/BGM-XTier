@@ -3,7 +3,7 @@
 	import { m } from '$lib/paraglide/messages';
 
 	// 开源项目入口：指向公开仓库，让落地页呈现软件项目身份
-	const GITHUB_URL = 'https://github.com/xswt442-cmd/BGM-xswtier';
+	const GITHUB_URL = 'https://github.com/xswt442-cmd/BGM-XTier';
 </script>
 
 <a

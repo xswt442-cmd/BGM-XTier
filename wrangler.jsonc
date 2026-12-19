@@ -1,0 +1,13 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "bgm-xtier",
+	"main": ".svelte-kit/cloudflare/_worker.js",
+	"compatibility_date": "2026-12-16",
+	"assets": {
+		"directory": ".svelte-kit/cloudflare",
+		"binding": "ASSETS",
+	},
+	"workers_dev": false,
+	"routes": [{ "pattern": "bgm-xtier.xswt.fyi", "custom_domain": true }],
+	"observability": { "enabled": true },
+}

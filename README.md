@@ -2,12 +2,12 @@
 
 ---
 
-# BGM-xswtier
+# BGM-XTier
 
 An anime tier-list builder for Bangumi. Search by keyword, load a Bangumi index ID or username, then drag titles into ranked tiers. Your rankings are saved locally in the browser — no account, no database. The only server-side code is a handful of thin serverless endpoints (cover-image proxy, error reporting, p1 API relay) that work around upstream CORS limits.
 
-[![License: MIT](https://img.shields.io/github/license/xswt442-cmd/BGM-xswtier)](LICENSE)
-[![Live Demo](https://img.shields.io/badge/demo-bgm--xswtier-black?logo=vercel&logoColor=white)](https://bgm-xswtier.xswt.fyi/)
+[![License: MIT](https://img.shields.io/github/license/xswt442-cmd/BGM-XTier)](LICENSE)
+[![Live Demo](https://img.shields.io/badge/demo-bgm--xtier-black?logo=cloudflare&logoColor=white)](https://bgm-xtier.xswt.fyi/)
 [![Framework](https://img.shields.io/badge/SvelteKit-5-FF3E00?logo=svelte&logoColor=white)](https://kit.svelte.dev)
 
 ## Features
@@ -25,7 +25,7 @@ An anime tier-list builder for Bangumi. Search by keyword, load a Bangumi index 
 
 ## Getting Started
 
-**Prerequisites:** Node.js ≥ 20.19 and pnpm.
+**Prerequisites:** Node.js ≥ 22.19 and pnpm.
 
 ```bash
 pnpm install   # install dependencies
@@ -58,11 +58,11 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for verification and deployment d
 | Data          | openapi-fetch · @tanstack/svelte-query · p-limit      |
 | Drag & drop   | svelte-dnd-action                                     |
 | Persistence   | svelte-persisted-store (localStorage)                 |
-| Deployment    | @sveltejs/adapter-vercel                              |
+| Deployment    | @sveltejs/adapter-cloudflare                          |
 
 ## Deployment
 
-Pushing the `main` branch triggers automatic deployment to Vercel. Day-to-day development happens on the `dev` branch.
+Develop on `dev`. Pushing to `main` triggers Cloudflare Workers Builds and publishes to [bgm-xtier.xswt.fyi](https://bgm-xtier.xswt.fyi/).
 
 ## License
 
