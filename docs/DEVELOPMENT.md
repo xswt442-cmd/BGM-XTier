@@ -25,5 +25,5 @@
 - `.githooks/pre-push` 只运行 `pnpm check` 和 `pnpm test:unit`。不要在推送钩子里加入 Playwright。
 - 日常开发在 `dev` 分支进行。建议先确认 `dev` 的 CI 通过，再将 `main` 快进到该提交并推送。
 - Cloudflare Workers Builds 只监听 `main`，在仓库根目录运行 `pnpm build` 和 `pnpm exec wrangler deploy`，将 Worker `bgm-xtier` 发布到 `bgm-xtier.xswt.fyi`。构建与 GitHub Actions 独立运行，发布结果以 Cloudflare 的部署记录为准。
-- 在已登录 Cloudflare 的环境中可用 `pnpm run deploy` 手动发布。旧站保留在 Vercel，`vercel.json` 关闭 Git 自动部署。
+- 在已登录 Cloudflare 的环境中可用 `pnpm run deploy` 手动发布。
 - 生成目录和本地记录不提交，包括 `node_modules/`、`.svelte-kit/`、`src/lib/paraglide/`、`testplace/` 和 `dev-docs/`。
