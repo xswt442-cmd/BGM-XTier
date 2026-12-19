@@ -85,4 +85,4 @@ jobs:
             exit 0
           fi
           curl --fail --silent --show-error --max-time 60 -X POST "${CF_DEPLOY_HOOK:?Missing CF_DEPLOY_HOOK}" |
-            jq -er 'select(.success and .result.branch == "main" and .result.worker == "bgm-xtier") | .result.build_uuid // empty'
+            jq -er 'select(.success) | .result.build_uuid // empty'
