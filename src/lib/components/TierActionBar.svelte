@@ -86,7 +86,7 @@
 	<Button
 		variant="outline"
 		size="icon"
-		class="h-9 w-9"
+		class="h-9 w-9 rounded-none"
 		onclick={() => goto('/profile')}
 		disabled={!anyTierItems}
 		aria-label={m.taste_profile()}
@@ -101,7 +101,7 @@
 				<Button
 					variant="outline"
 					size="icon"
-					class="h-9 w-9"
+					class="h-9 w-9 rounded-none"
 					disabled={!anyTierItems || isExporting}
 					aria-label={m.sort_tier_items()}
 					title={m.sort_tier_items()}
@@ -128,7 +128,7 @@
 				<Button
 					variant="outline"
 					size="icon"
-					class="h-9 w-9"
+					class="h-9 w-9 rounded-none"
 					disabled={!canDistribute || isExporting}
 					aria-label={m.auto_distribute()}
 					title={m.auto_distribute()}
@@ -171,7 +171,7 @@
 	<Button
 		variant="outline"
 		size="icon"
-		class="h-9 w-9"
+		class="h-9 w-9 rounded-none"
 		onclick={onUndo}
 		disabled={!tierData.canUndo}
 		aria-label={m.undo_available({ count: tierData.undoDepth })}
@@ -183,7 +183,7 @@
 	<Button
 		variant="outline"
 		size="icon"
-		class="h-9 w-9"
+		class="h-9 w-9 rounded-none"
 		onclick={onRedo}
 		disabled={!tierData.canRedo}
 		aria-label={m.redo_available({ count: tierData.redoDepth })}

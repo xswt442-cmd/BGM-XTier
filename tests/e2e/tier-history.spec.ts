@@ -41,7 +41,8 @@ test.describe('Tier undo and redo', () => {
 		await expect(page.getByTestId('undo-button')).toBeDisabled();
 
 		await page.getByRole('button', { name: /add tier/i }).click();
-		await page.getByRole('button', { name: 'EXIT' }).click();
+		await page.getByRole('button', { name: /MORE/ }).click();
+		await page.getByRole('menuitem', { name: 'EXIT' }).click();
 		await page.keyboard.press('Control+Z');
 		await expect(page.getByTestId('tier-bar')).toHaveCount(3);
 	});
@@ -62,7 +63,8 @@ test.describe('Tier undo and redo', () => {
 
 		const imported = makeStore(1);
 		imported.tiers[0].label = 'IMPORTED';
-		await page.getByRole('button', { name: 'IMPORT' }).click();
+		await page.getByRole('button', { name: /MORE/ }).click();
+		await page.getByRole('menuitem', { name: 'IMPORT' }).click();
 		await page.locator('input[type="file"]').setInputFiles({
 			name: 'tier.json',
 			mimeType: 'application/json',

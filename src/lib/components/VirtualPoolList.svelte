@@ -86,10 +86,7 @@
 	);
 </script>
 
-<div
-	class="border-t border-border/50 px-2 py-0.5 text-right font-pixel text-[8px] text-muted-foreground"
-	data-testid={`${testid}-render-count`}
->
+<div class="sr-only" data-testid={`${testid}-render-count`}>
 	{m.pool_rendered_count({ rendered: renderedCount, total: items.length })}
 </div>
 

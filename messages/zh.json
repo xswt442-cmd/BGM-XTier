@@ -1,6 +1,8 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"app_description": "创建你的 Bangumi 动漫排名",
+	"tier_more": "更多",
+	"search_filters": "筛选",
 	"press_start": "CLICK TO START",
 	"drop_here": "拖放到此处",
 	"LOADING": "加载中",
@@ -208,7 +210,7 @@
 	"pool_select_item": "选择{name}",
 	"pool_delete_all": "全部删除",
 	"new_from_pool": "用当前排名池新建（{count}）",
-	"save_draft": "暂存",
+	"save_draft": "暂存草稿",
 	"exit_tier": "退出",
 	"exit_dialog_title": "退出 Tier？",
 	"exit_dialog_description": "可将当前排名暂存后退出，或清空整个会话后退出。",

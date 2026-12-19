@@ -59,14 +59,25 @@ export async function exportTierImage(node: HTMLElement, options: TierImageExpor
 	const readyMs = options.timeouts?.ready ?? READY_TIMEOUT_MS;
 	const renderMs = options.timeouts?.render ?? RENDER_TIMEOUT_MS;
 
-	// 克隆体必须离屏渲染，且显式给与原节点相同的宽度——否则 flex 布局会塌成另一种形态
-	const { width } = node.getBoundingClientRect();
+	// 固定海报宽度，手机和桌面导出使用同一布局。
+	const width = 960;
 	const host = document.createElement('div');
 	host.setAttribute('aria-hidden', 'true');
 	// 导出期间克隆体也带 data-item-id，标记出来便于测试/调试把它与真实页面区分开
 	host.setAttribute('data-export-host', '');
 	host.style.cssText = `position:fixed;left:-99999px;top:0;width:${width}px;pointer-events:none;`;
 	const clone = node.cloneNode(true) as HTMLElement;
+	clone.classList.add('export-poster');
+	clone.style.width = `${width}px`;
+	// 将可编辑档名转换为可自动换行的静态文字，保留当前字号。
+	for (const input of clone.querySelectorAll<HTMLTextAreaElement>('[data-testid="tier-label-input"]')) {
+		const label = document.createElement('span');
+		label.className = input.className;
+		label.style.cssText = input.style.cssText;
+		label.textContent = input.value;
+		label.classList.add('poster-tier-name');
+		input.replaceWith(label);
+	}
 	host.appendChild(clone);
 	document.body.appendChild(host);
 
@@ -83,7 +94,11 @@ export async function exportTierImage(node: HTMLElement, options: TierImageExpor
 
 		if (skipEmpty) {
 			for (const zone of clone.querySelectorAll<HTMLElement>(TIER_ZONE_SELECTOR)) {
-				if (!zone.querySelector(ITEM_SELECTOR)) zone.setAttribute(EXPORT_EXCLUDE_ATTR, '');
+				if (!zone.querySelector(ITEM_SELECTOR)) {
+					const row = zone.closest<HTMLElement>('[data-testid="tier-bar"]') ?? zone;
+					row.setAttribute(EXPORT_EXCLUDE_ATTR, '');
+					row.style.display = 'none';
+				}
 			}
 		}
 
@@ -102,6 +117,8 @@ export async function exportTierImage(node: HTMLElement, options: TierImageExpor
 		const { toPng, toSvg } = await import('html-to-image');
 		const baseOptions = {
 			cacheBust: true,
+			// 不同封面共用 /api/img 路径，缓存键必须包含 url 查询参数。
+			includeQueryParams: true,
 			// 字体已全部同源自托管（Press Start 2P + Fusion Pixel），可安全嵌入导出图并保持像素观感；
 			// 此前 skipFonts:true 是 Google Fonts 外链时代的权宜之计
 			backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--background').trim(),

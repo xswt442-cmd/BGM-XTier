@@ -44,6 +44,10 @@
 
 	let exportNode: HTMLElement;
 	let statusMessage = $state('');
+	const rankedCount = $derived(
+		tierData.tiers.reduce((total, tier) => total + tier.items.filter((item) => !item.isDndShadowItem).length, 0),
+	);
+	const remainingCount = $derived(tierData.collection.filter((item) => !item.isDndShadowItem).length);
 	let isExporting = $state(false);
 
 	// 未排名集合的多选批量入档（桌面 aside 与移动抽屉共用一份状态）
@@ -392,21 +396,31 @@
 	});
 </script>
 
-<div class="mx-auto grid min-h-svh w-full max-w-7xl xl:grid-cols-[minmax(0,1fr)_340px]">
-	<main class="p-4 pt-6 pb-32 xl:pb-4">
-		<TierToolbar
-			{hasSessionItems}
-			{copied}
-			{importing}
-			{isExporting}
-			onSaveDraft={() => saveDraft(false)}
-			onShare={copyShareLink}
-			onExit={() => exitDialog.showModal()}
-			onImport={() => importInput?.click()}
-			onExportJson={exportTierJson}
-			onExportText={exportText}
-			onExportImage={exportImage}
-		/>
+<div
+	class="board-shell mx-auto grid min-h-svh w-full max-w-[1440px] gap-3 px-2 py-3 sm:px-4 xl:grid-cols-[minmax(0,1fr)_320px]"
+>
+	<main class="min-w-0 pb-24 xl:pb-4">
+		<div class="pixel-border bg-card pixel-shadow p-2 mb-3">
+			<div class="flex items-center justify-between mb-2 gap-2 flex-wrap">
+				<span class="font-pixel text-[11px] text-primary"
+					>{m.taste_ranked()} {rankedCount}/{rankedCount + remainingCount}</span
+				>
+				<TierActionBar {isExporting} onStatus={(msg) => (statusMessage = msg)} onUndo={undo} onRedo={redo} />
+			</div>
+			<TierToolbar
+				{hasSessionItems}
+				{copied}
+				{importing}
+				{isExporting}
+				onSaveDraft={() => saveDraft(false)}
+				onShare={copyShareLink}
+				onExit={() => exitDialog.showModal()}
+				onImport={() => importInput?.click()}
+				onExportJson={exportTierJson}
+				onExportText={exportText}
+				onExportImage={exportImage}
+			/>
+		</div>
 		{#if shareWarning}
 			<p class="font-pixel mb-1 text-[10px] text-destructive">{shareWarning}</p>
 		{/if}
@@ -417,17 +431,12 @@
 			<p class="font-pixel mb-1 text-[10px] text-destructive" role="alert">{m.share_link_invalid()}</p>
 		{/if}
 		<input bind:this={importInput} type="file" accept="application/json,.json" class="hidden" onchange={onImportFile} />
-		<p class="sr-only" aria-live="polite">{statusMessage}</p>
-		<div bind:this={exportNode} class="rounded-lg bg-background p-1">
-			<div class="mb-6 flex items-center gap-2">
-				<span class="icon-[pixelarticons--notebook] h-5 w-5 text-accent"></span>
-				<span
-					class="neon-text font-pixel rounded-md px-2.5 py-1 text-xs text-black"
-					style="background: var(--chart-2);"
-				>
-					TIER LIST
-				</span>
-				<TierActionBar {isExporting} onStatus={(msg) => (statusMessage = msg)} onUndo={undo} onRedo={redo} />
+		<p class="font-pixel text-[10px] mb-2 text-foreground" aria-live="polite">{statusMessage}</p>
+		<div bind:this={exportNode} class="tier-poster pixel-border bg-background p-2">
+			<div class="poster-heading flex items-center gap-3 bg-border text-card px-3 py-2 mb-2">
+				<span class="font-pixel text-[12px]">TIER LIST</span>
+				<span class="h-2 border-y-2 border-current flex-1 opacity-70"></span>
+				<span class="font-pixel text-[9px]">BGM-XTIER</span>
 			</div>
 			<section
 				use:dragHandleZone={{
@@ -439,7 +448,7 @@
 				onconsider={handleTierConsider}
 				onfinalize={handleTierFinalize}
 				aria-label={m.tier_reorder_zone()}
-				class="flex flex-col"
+				class="flex flex-col gap-1.5"
 			>
 				{#each tierData.tiers as tier (tier.id)}
 					<div
@@ -462,13 +471,24 @@
 								onColorChange={(color) => tierData.recolorTier(tier.id, color)}
 								onDelete={() => tierData.removeTier(tier.id)}
 								canDelete={tierData.tiers.length > 1}
+								showHint={tier.id === tierData.tiers.find((t) => t.items.length === 0)?.id}
 							/>
 						{/if}
 					</div>
 				{/each}
 			</section>
+			<div
+				class="poster-footer hidden font-pixel text-[9px] border-t-4 border-double border-border mt-4 pt-3 justify-between gap-3"
+			>
+				<span>BGM-XTIER</span><span>bgm-xtier.xswt.fyi</span>
+			</div>
 		</div>
-		<Button variant="outline" class="w-full" onclick={() => tierData.addTier()} data-export-exclude>
+		<Button
+			variant="outline"
+			class="w-full mt-2 rounded-none pixel-border"
+			onclick={() => tierData.addTier()}
+			data-export-exclude
+		>
 			<span class="icon-[pixelarticons--plus] mr-1 h-4 w-4"></span>
 			{m.add_tier()}
 		</Button>
@@ -476,11 +496,12 @@
 
 	{#if isDesktop}
 		<aside class="hidden xl:block">
-			<div class="sticky top-14 h-[calc(100svh-3.5rem)] border-l">
+			<div class="sticky top-16 h-[calc(100svh-5rem)] pixel-border pixel-shadow bg-card">
 				<ItemList
 					bind:items={tierData.collection}
 					bind:selectMode
 					selection={bulkSelectionApi}
+					{statusMessage}
 					onLoadMore={() => itemLoader.loadBatch()}
 				>
 					{#snippet bulkActions()}
@@ -492,6 +513,32 @@
 	{/if}
 </div>
 
+{#if !isDesktop}
+	<div
+		class="fixed bottom-0 inset-x-0 z-30 flex items-center justify-between gap-2 border-t-2 border-border bg-card p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] xl:hidden"
+		data-export-exclude
+	>
+		<div class="flex gap-1">
+			<Button
+				variant="outline"
+				class="h-11 w-11 rounded-none"
+				aria-label={m.undo_available({ count: tierData.undoDepth })}
+				disabled={!tierData.canUndo}
+				onclick={undo}><span class="icon-[pixelarticons--undo] h-4 w-4"></span></Button
+			>
+			<Button
+				variant="outline"
+				class="h-11 w-11 rounded-none"
+				aria-label={m.redo_available({ count: tierData.redoDepth })}
+				disabled={!tierData.canRedo}
+				onclick={redo}><span class="icon-[pixelarticons--redo] h-4 w-4"></span></Button
+			>
+		</div>
+		<Button class="font-pixel h-11 rounded-none text-[10px]" onclick={() => (sidebar.open = true)}
+			>{m.unranked()} · {remainingCount} ↑</Button
+		>
+	</div>
+{/if}
 <!-- 移动/平板：集合面板作为底部抽屉 -->
 <Sheet bind:open={sidebar.open} side="bottom" class="xl:hidden">
 	{#snippet content()}
@@ -502,6 +549,7 @@
 				bind:items={tierData.collection}
 				bind:selectMode
 				selection={bulkSelectionApi}
+				{statusMessage}
 				onLoadMore={() => itemLoader.loadBatch()}
 			>
 				{#snippet bulkActions()}

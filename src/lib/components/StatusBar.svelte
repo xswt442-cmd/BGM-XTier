@@ -11,7 +11,12 @@
 	import { m } from '$lib/paraglide/messages';
 	import { cn } from '$lib/utils';
 
-	let { showToggle = false, centered = false }: { showToggle?: boolean; centered?: boolean } = $props();
+	let optionsOpen = $state(false);
+	let {
+		showToggle = false,
+		centered = false,
+		compact = false,
+	}: { showToggle?: boolean; centered?: boolean; compact?: boolean } = $props();
 </script>
 
 <div
@@ -29,13 +34,28 @@
 			{m.storage_quota_exceeded()}
 		</span>
 	{/if}
-	<ColorControl />
-	<EffectsControl />
-	<UiFeedbackControl />
-	<LanguageSwitch />
-	<TokenSettings />
-	<GitHubLink />
-	<RemakeControl />
+	<div
+		class={compact ? (optionsOpen ? 'flex flex-wrap gap-1.5' : 'hidden xl:contents') : 'visual-axes contents'}
+		class:open={optionsOpen}
+	>
+		<ColorControl />
+		<EffectsControl />
+		<UiFeedbackControl />
+	</div>
+	{#if centered || compact}
+		<button
+			class="pixel-border bg-card px-3 min-h-11 font-pixel text-[10px] sm:min-h-8"
+			aria-expanded={optionsOpen}
+			onclick={() => (optionsOpen = !optionsOpen)}>OPTIONS {optionsOpen ? '▴' : '▾'}</button
+		>
+	{/if}
+	{#if (!centered && !compact) || optionsOpen}
+		<div class={centered ? 'flex basis-full flex-wrap items-center justify-center gap-1.5' : 'contents'}>
+			<LanguageSwitch />
+			<TokenSettings />
+			<GitHubLink />
+			<RemakeControl />
+		</div>{/if}
 	{#if showToggle}
 		<SidebarToggle />
 	{/if}

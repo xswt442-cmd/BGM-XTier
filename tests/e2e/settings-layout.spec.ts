@@ -12,6 +12,7 @@ test('VFX and UIFB persist independently and REMAKE clears them', async ({ page 
 	await expect(page.locator('html')).toHaveClass(/effects-neon/);
 	await expect(page.locator('html')).toHaveClass(/feedback-arcade/);
 
+	await page.getByRole('button', { name: /OPTIONS/ }).click();
 	await page.getByRole('button').filter({ hasText: 'REMAKE' }).first().click();
 	await page.getByRole('button', { name: 'REMAKE', exact: true }).last().click();
 	await page.reload();
@@ -23,6 +24,11 @@ test('390x844 start layout has no horizontal overflow', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/');
 	await page.getByRole('button', { name: /click to start/i }).click();
+	await expect(page.getByRole('textbox', { name: 'Search' })).toBeFocused();
+	await expect(page.getByRole('button', { name: 'SEARCH', exact: true })).toBeInViewport();
+	await expect(page.locator('#search-platform')).toHaveCount(0);
+	await page.getByRole('button', { name: /FILTERS/ }).click();
+	await expect(page.locator('#search-platform')).toBeVisible();
 	const overflow = await page.evaluate(
 		() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
 	);

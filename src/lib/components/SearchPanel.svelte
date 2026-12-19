@@ -17,6 +17,7 @@
 	let { active = true }: { active?: boolean } = $props();
 
 	// ---- 检索参数 ----
+	let filtersOpen = $state(false);
 	let keyword = $state('');
 	let tagInput = $state('');
 	let tags = $state<string[]>([]);
@@ -264,131 +265,154 @@
 </script>
 
 <div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
-	<!-- ① 直接搜索 -->
-	<div class="grid gap-1.5">
-		<Label for="search-keyword" class="font-pixel text-xs">{m.search_label()}</Label>
-		<Input id="search-keyword" type="text" placeholder={m.search_placeholder()} bind:value={keyword} />
-	</div>
-
-	<!-- ② 区域（可调节，默认日本）-->
-	<div class="grid gap-1.5">
-		<Label for="search-region" class="font-pixel text-xs">{m.filter_region_label()}</Label>
-		<FilterSelect id="search-region" bind:value={region} options={REGION_OPTIONS} />
-	</div>
-
-	<!-- ③ 快捷入口 -->
-	<div class="flex flex-wrap items-center gap-2">
-		<Button variant="outline" class="font-pixel text-[10px]" onclick={() => loadQuick('season')} disabled={isBusy}>
+	<form
+		class="flex min-w-0 gap-2"
+		onsubmit={(e) => {
+			e.preventDefault();
+			if (!isBusy) void runSearch();
+		}}
+	>
+		<Label for="search-keyword" class="sr-only">{m.search_label()}</Label>
+		<Input
+			id="search-keyword"
+			class="min-w-0 flex-1 rounded-none border-2 h-11 text-base"
+			type="text"
+			placeholder={m.search_placeholder()}
+			bind:value={keyword}
+		/>
+		<Button type="submit" disabled={isBusy} class="font-pixel h-11 text-[11px]"
+			>{isLoading ? m.searching() : m.search_button()}</Button
+		>
+	</form>
+	<div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+		<div class="sm:w-28">
+			<Label for="search-region" class="sr-only">{m.filter_region_label()}</Label>
+			<FilterSelect id="search-region" bind:value={region} options={REGION_OPTIONS} />
+		</div>
+		<Button
+			variant="outline"
+			class="font-pixel text-[10px] min-h-11 max-sm:px-1"
+			onclick={() => loadQuick('season')}
+			disabled={isBusy}
+		>
 			<span class="icon-[pixelarticons--calendar] mr-1 h-4 w-4"></span>
 			{m.season_quick()}
 		</Button>
-		<Button variant="outline" class="font-pixel text-[10px]" onclick={() => loadQuick('today')} disabled={isBusy}>
+		<Button
+			variant="outline"
+			class="font-pixel text-[10px] min-h-11 max-sm:px-1"
+			onclick={() => loadQuick('today')}
+			disabled={isBusy}
+		>
 			<span class="icon-[pixelarticons--fire] mr-1 h-4 w-4"></span>
 			{m.trending_quick()}
 		</Button>
-	</div>
 
-	<!-- ④ 三组筛选下拉 -->
-	<div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-		<div class="grid gap-1">
-			<Label for="search-platform" class="font-pixel text-[10px]">{m.filter_platform_label()}</Label>
-			<FilterSelect id="search-platform" bind:value={platform} options={PLATFORM_OPTIONS} />
-		</div>
-		<div class="grid gap-1">
-			<Label for="search-source" class="font-pixel text-[10px]">{m.filter_source_label()}</Label>
-			<FilterSelect id="search-source" bind:value={source} options={SOURCE_OPTIONS} />
-		</div>
-		<div class="grid gap-1">
-			<Label for="search-type" class="font-pixel text-[10px]">{m.filter_type_label()}</Label>
-			<FilterSelect id="search-type" bind:value={type} options={TYPE_OPTIONS} />
-		</div>
+		<Button
+			variant="outline"
+			aria-expanded={filtersOpen}
+			class="min-h-11 sm:ml-auto text-[10px]"
+			onclick={() => (filtersOpen = !filtersOpen)}>{m.search_filters()} {filtersOpen ? '▴' : '▾'}</Button
+		>
 	</div>
-
-	<!-- 标签（且关系）-->
-	<div class="grid gap-1.5">
-		<Label for="search-tags" class="font-pixel text-xs">{m.filter_tags_label()}</Label>
-		<div class="flex min-w-0 gap-2">
-			<Input
-				id="search-tags"
-				type="text"
-				placeholder={m.filter_tags_placeholder()}
-				bind:value={tagInput}
-				class="min-w-0 flex-1"
-				onkeydown={(e) => {
-					if (e.key === 'Enter') {
-						e.preventDefault();
-						addTag();
-					}
-				}}
-			/>
-			<Button type="button" variant="outline" onclick={addTag} class="font-pixel text-[10px]">
-				{m.add_tag()}
-			</Button>
-		</div>
-		{#if tags.length > 0}
-			<div class="flex flex-wrap gap-1.5">
-				{#each tags as tag (tag)}
-					<button
-						onclick={() => removeTag(tag)}
-						class="font-pixel border-2 border-border bg-card px-2 py-0.5 text-[10px] text-foreground hover:opacity-70"
-					>
-						{tag} ✕
-					</button>
-				{/each}
+	{#if filtersOpen}
+		<!-- ④ 三组筛选下拉 -->
+		<div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+			<div class="grid gap-1">
+				<Label for="search-platform" class="font-pixel text-[10px]">{m.filter_platform_label()}</Label>
+				<FilterSelect id="search-platform" bind:value={platform} options={PLATFORM_OPTIONS} />
 			</div>
-		{/if}
-	</div>
+			<div class="grid gap-1">
+				<Label for="search-source" class="font-pixel text-[10px]">{m.filter_source_label()}</Label>
+				<FilterSelect id="search-source" bind:value={source} options={SOURCE_OPTIONS} />
+			</div>
+			<div class="grid gap-1">
+				<Label for="search-type" class="font-pixel text-[10px]">{m.filter_type_label()}</Label>
+				<FilterSelect id="search-type" bind:value={type} options={TYPE_OPTIONS} />
+			</div>
+		</div>
 
-	<!-- 开播时间 -->
-	<RangeField
-		label={m.filter_airdate_label()}
-		fromId="air-date-from"
-		toId="air-date-to"
-		bind:fromValue={airDateFrom}
-		bind:toValue={airDateTo}
-	/>
+		<!-- 标签（且关系）-->
+		<div class="grid gap-1.5">
+			<Label for="search-tags" class="font-pixel text-xs">{m.filter_tags_label()}</Label>
+			<div class="flex min-w-0 gap-2">
+				<Input
+					id="search-tags"
+					type="text"
+					placeholder={m.filter_tags_placeholder()}
+					bind:value={tagInput}
+					class="min-w-0 flex-1"
+					onkeydown={(e) => {
+						if (e.key === 'Enter') {
+							e.preventDefault();
+							addTag();
+						}
+					}}
+				/>
+				<Button type="button" variant="outline" onclick={addTag} class="font-pixel text-[10px]">
+					{m.add_tag()}
+				</Button>
+			</div>
+			{#if tags.length > 0}
+				<div class="flex flex-wrap gap-1.5">
+					{#each tags as tag (tag)}
+						<button
+							onclick={() => removeTag(tag)}
+							class="font-pixel border-2 border-border bg-card px-2 py-0.5 text-[10px] text-foreground hover:opacity-70"
+						>
+							{tag} ✕
+						</button>
+					{/each}
+				</div>
+			{/if}
+		</div>
 
-	<!-- 评分（0.0–10.0 区间）-->
-	<RangeField
-		label={m.filter_rating_label()}
-		fromId="rating-from"
-		toId="rating-to"
-		type="number"
-		step="0.1"
-		fromMin="0"
-		fromMax="10"
-		toMin="0"
-		toMax="10"
-		fromPlaceholder={m.rating_from_placeholder()}
-		toPlaceholder={m.rating_to_placeholder()}
-		bind:fromValue={ratingFrom}
-		bind:toValue={ratingTo}
-	/>
+		<!-- 开播时间 -->
+		<RangeField
+			label={m.filter_airdate_label()}
+			fromId="air-date-from"
+			toId="air-date-to"
+			bind:fromValue={airDateFrom}
+			bind:toValue={airDateTo}
+		/>
 
-	<!-- 评分人数（0–99999 区间）-->
-	<RangeField
-		label={m.filter_rating_count_label()}
-		fromId="rating-count-min"
-		toId="rating-count-max"
-		type="number"
-		step="1"
-		fromMin="0"
-		toMax="99999"
-		fromPlaceholder={m.rating_count_min_placeholder()}
-		toPlaceholder={m.rating_count_max_placeholder()}
-		bind:fromValue={ratingCountMin}
-		bind:toValue={ratingCountMax}
-	/>
+		<!-- 评分（0.0–10.0 区间）-->
+		<RangeField
+			label={m.filter_rating_label()}
+			fromId="rating-from"
+			toId="rating-to"
+			type="number"
+			step="0.1"
+			fromMin="0"
+			fromMax="10"
+			toMin="0"
+			toMax="10"
+			fromPlaceholder={m.rating_from_placeholder()}
+			toPlaceholder={m.rating_to_placeholder()}
+			bind:fromValue={ratingFrom}
+			bind:toValue={ratingTo}
+		/>
 
-	<Button onclick={runSearch} disabled={isBusy} class="font-pixel">
-		{isLoading ? m.searching() : m.search_button()}
-	</Button>
-
+		<!-- 评分人数（0–99999 区间）-->
+		<RangeField
+			label={m.filter_rating_count_label()}
+			fromId="rating-count-min"
+			toId="rating-count-max"
+			type="number"
+			step="1"
+			fromMin="0"
+			toMax="99999"
+			fromPlaceholder={m.rating_count_min_placeholder()}
+			toPlaceholder={m.rating_count_max_placeholder()}
+			bind:fromValue={ratingCountMin}
+			bind:toValue={ratingCountMax}
+		/>
+	{/if}
 	{#if searchError}
 		<p class="font-pixel text-[10px] text-destructive" role="alert">{m.search_failed()}</p>
 	{/if}
 
-	{#if hasSearched}
+	{#if hasSearched && (!searchError || results.length > 0)}
 		<!-- 检索池 -->
 		<div class="min-w-0 border-2 border-border bg-card/60">
 			<div class="flex items-center justify-between gap-2 border-b-2 border-border px-2 py-1">
@@ -418,20 +442,20 @@
 					<Button
 						variant="ghost"
 						size="sm"
-						class="font-pixel h-7 px-2 text-[8px]"
+						class="font-pixel min-h-8 px-2 text-[9px]"
 						onclick={() => selectAllMutable(searchSelection, results)}>{m.pool_select_all()}</Button
 					>
 					<Button
 						variant="ghost"
 						size="sm"
-						class="font-pixel h-7 px-2 text-[8px]"
+						class="font-pixel min-h-8 px-2 text-[9px]"
 						onclick={() => searchSelection.clear()}
 						disabled={searchSelection.size === 0}>{m.pool_clear_selection()}</Button
 					>
 					<Button
 						variant="outline"
 						size="sm"
-						class="font-pixel h-7 px-2 text-[8px]"
+						class="font-pixel min-h-8 px-2 text-[9px]"
 						onclick={addBatchSelection}
 						disabled={searchSelection.size === 0}>{m.pool_add_selected()}</Button
 					>
@@ -446,7 +470,7 @@
 				actionVariant={(item) => (isSelected(item.id) ? 'secondary' : 'outline')}
 				actionLabel={(item) => (isSelected(item.id) ? m.pool_added() : m.pool_add())}
 				onAction={toggleSelect}
-				emptyLabel={m.no_results()}
+				emptyLabel={isBusy ? m.searching() : searchError ? '' : m.no_results()}
 			/>
 		</div>
 

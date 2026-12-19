@@ -1,6 +1,8 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"app_description": "Create your Bangumi anime tier list",
+	"tier_more": "MORE",
+	"search_filters": "FILTERS",
 	"press_start": "CLICK TO START",
 	"drop_here": "DROP HERE",
 	"LOADING": "Loading",

@@ -48,10 +48,10 @@
 <div class="flex min-h-svh flex-col">
 	{#if page.url.pathname !== '/'}
 		<header
-			class="neon-border sticky top-0 z-40 flex min-h-14 flex-col items-stretch gap-2 border-b-2 border-border bg-background/90 px-3 py-2 backdrop-blur sm:h-14 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-0"
+			class="neon-border sticky top-0 z-40 flex min-h-14 items-center justify-between gap-2 border-b-2 border-border bg-background/90 px-3 py-2 backdrop-blur sm:px-4"
 		>
 			<a href="/" class="font-pixel whitespace-nowrap text-xs tracking-wider text-foreground">BGM-XTier</a>
-			<StatusBar showToggle />
+			<div class="min-w-0 [@media(max-width:1279px)]:max-w-[70%]"><StatusBar compact /></div>
 		</header>
 	{/if}
 	<main class="flex-1">

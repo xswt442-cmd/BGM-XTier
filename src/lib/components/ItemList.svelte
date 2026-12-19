@@ -17,6 +17,7 @@
 		selection,
 		selectMode = $bindable(false),
 		bulkActions,
+		statusMessage = '',
 	}: {
 		items: ItemData[];
 		onLoadMore?: () => void;
@@ -24,6 +25,7 @@
 		selectMode?: boolean;
 		/** 多选工具条右侧的批量动作（由调用方注入，如"移入档位"） */
 		bulkActions?: Snippet;
+		statusMessage?: string;
 	} = $props();
 
 	const flipDurationMs = 300;
@@ -40,8 +42,12 @@
 </script>
 
 <section class="flex h-full flex-col">
-	<div class="flex items-center justify-between px-3 pb-2 pr-14 pt-3 xl:pr-3">
-		<h2 class="font-pixel text-[10px] text-foreground">{m.unranked()}</h2>
+	<div
+		class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-border bg-card px-3 pb-2 pr-14 pt-3 xl:pr-3"
+	>
+		<h2 class="font-pixel text-[10px] text-foreground">
+			{m.unranked()} · {items.filter((item) => !item.isDndShadowItem).length}
+		</h2>
 		{#if itemLoader.total > 0}
 			<span class="font-pixel text-[9px] text-muted-foreground">
 				{m.loading_progress({ loaded: itemLoader.loadedCount, total: itemLoader.total })}
@@ -64,6 +70,9 @@
 			</Button>
 		{/if}
 	</div>
+	{#if statusMessage}<p class="font-pixel px-3 py-2 text-[10px] text-muted-foreground" aria-live="polite">
+			{statusMessage}
+		</p>{/if}
 	{#if selectMode && selection}
 		<div
 			class="flex flex-wrap items-center gap-1.5 border-b border-border px-3 py-1"

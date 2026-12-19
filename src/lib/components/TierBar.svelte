@@ -18,6 +18,7 @@
 		onColorChange,
 		onDelete,
 		canDelete = true,
+		showHint = false,
 	}: {
 		items: ItemData[];
 		title: string;
@@ -26,6 +27,7 @@
 		onColorChange?: (color: string) => void;
 		onDelete?: () => void;
 		canDelete?: boolean;
+		showHint?: boolean;
 	} = $props();
 
 	let draftLabel = $state('');
@@ -37,10 +39,8 @@
 
 	// 自定义字号（rem）；null = 固定字号，不随字数缩放
 	let customSize = $state<number | null>(null);
-	const FIXED_FONT = 0.7;
+	const FIXED_FONT = 0.85;
 	const fontSize = $derived(customSize !== null ? `${customSize}rem` : `${FIXED_FONT}rem`);
-	// 名称框宽度随字数自动右扩（box 伸长）；字号固定不缩小
-	const nameWidth = $derived(`${Math.max(5, draftLabel.length * 1.15 + 2)}rem`);
 
 	const PRESETS = [
 		'var(--chart-1)',
@@ -92,16 +92,19 @@
 
 <!-- 8-bit 等级块：固定宽度名称框（左、居中文字、固定字号）+ 贴纸区 -->
 <section
-	class="group neon-border pixel-border pixel-shadow mb-3 overflow-hidden rounded-lg bg-card"
+	class="tier-row group neon-border pixel-border grid grid-cols-[minmax(70px,6.5rem)_minmax(0,1fr)] sm:grid-cols-[minmax(100px,9rem)_minmax(0,1fr)] bg-card min-h-26"
 	data-testid="tier-zone"
 >
-	<div class="flex flex-wrap items-center gap-2 p-2">
+	<div
+		class="tier-label flex min-w-0 flex-col justify-center gap-1 border-r-2 border-border px-1.5 py-1"
+		style:background-color={color}
+	>
 		<button
 			use:dragHandle
 			type="button"
 			aria-label={m.tier_drag_handle()}
 			data-testid="tier-drag-handle"
-			class="group/tdh relative inline-flex h-11 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring active:cursor-grabbing sm:h-6 sm:w-6"
+			class="group/tdh relative mx-auto inline-flex h-7 w-9 shrink-0 cursor-grab touch-none items-center justify-center rounded text-[#201d2c] transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring active:cursor-grabbing sm:h-6 sm:w-6"
 			data-export-exclude
 		>
 			<span class="icon-[pixelarticons--move] h-4 w-4 sm:h-3.5 sm:w-3.5"></span>
@@ -111,28 +114,27 @@
 				{m.tier_drag_handle()}
 			</span>
 		</button>
-		<div
-			class="relative flex items-center justify-center rounded-md px-3 py-1.5"
-			style="background-color: {color}; width: {nameWidth};"
-		>
-			<input
-				type="text"
+		<div class="relative flex min-w-0 items-center justify-center px-1 py-1">
+			<textarea
+				rows="1"
 				value={draftLabel}
 				oninput={(e) => (draftLabel = e.currentTarget.value)}
 				onkeydown={(e) => {
 					if (e.key === 'Enter') e.currentTarget.blur();
 				}}
 				onblur={commitRename}
-				class="font-pixel w-full bg-transparent text-center font-bold text-black outline-none"
+				class="font-pixel tier-name w-full min-w-0 resize-none border-0 bg-transparent p-0 text-center font-bold text-[#201d2c] outline-none [field-sizing:content]"
 				style="font-size: {fontSize}; line-height: 1.8;"
 				placeholder="?"
+				aria-label={title}
+				{title}
 				data-testid="tier-label-input"
-			/>
+			></textarea>
 		</div>
-		<div class="ml-auto flex items-center" data-export-exclude>
+		<div class="flex items-center justify-center" data-export-exclude>
 			<Popover bind:open={settingsOpen}>
 				<PopoverTrigger
-					class="inline-flex h-11 w-11 items-center justify-center rounded text-muted-foreground opacity-100 transition-opacity hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:h-6 sm:w-6 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+					class="inline-flex h-7 w-9 items-center justify-center rounded text-[#201d2c] opacity-100 transition-opacity hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:h-6 sm:w-6 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
 					aria-label={m.tier_settings()}
 				>
 					<span class="icon-[pixelarticons--settings-2] h-4 w-4 sm:h-3.5 sm:w-3.5"></span>
@@ -195,9 +197,9 @@
 		</div>
 	</div>
 
-	<div class="relative min-h-16">
-		{#if items.length === 0}
-			<div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-40">
+	<div class="relative flex min-w-0 flex-col min-h-24 bg-dotted">
+		{#if showHint && items.length === 0}
+			<div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-70" data-export-exclude>
 				<span class="font-pixel text-[10px]" style="color: var(--drop-here-color);">
 					{m.drop_here()}
 				</span>
@@ -208,7 +210,7 @@
 			onconsider={handleDndConsider}
 			onfinalize={handleDndFinalize}
 			aria-label={title}
-			class="flex min-h-16 flex-wrap content-start gap-2 p-2 pt-1"
+			class="flex flex-1 min-h-24 flex-wrap content-start gap-2 p-2"
 		>
 			{#each items as item (item.id)}
 				<div
@@ -217,7 +219,7 @@
 					data-item-id={item.id}
 					aria-label={item.name_cn || item.name || ''}
 				>
-					<ItemCard {item} />
+					<ItemCard {item} titleMode="two-line" />
 				</div>
 			{/each}
 		</section>
