@@ -50,17 +50,31 @@ export async function pointerDrag(page: Page, source: Locator, target: Locator) 
 	const from = await source.boundingBox();
 	const to = await target.boundingBox();
 	if (!from || !to) throw new Error('DnD source or target is not visible');
+	// 回拖到空收藏盒时取内部中心，避开滚动容器底缘；档位排序仍瞄准目标行尾。
+	const emptyPool =
+		(await target.getAttribute('data-testid')) === 'unranked-zone' &&
+		(await target.locator('[data-item-id]').count()) === 0;
+	const dropY = emptyPool ? to.y + to.height / 2 : to.y + Math.max(8, to.height - 16);
+
 	await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
 	await page.mouse.down();
 	await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2 + 10);
 	await page.evaluate(
 		() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
 	);
-	await page.mouse.move(to.x + to.width / 2, to.y + Math.max(8, to.height - 16), { steps: 20 });
+	await page.mouse.move(to.x + to.width / 2, dropY, { steps: 20 });
 	await page.evaluate(
 		() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
 	);
 	await page.mouse.up();
+	// 等上一轮落位和动画真正结束，连续拖拽时再读取下一张卡的坐标。
+	await page.locator('#dnd-action-dragged-el').waitFor({ state: 'detached' });
+	await page.evaluate(async () => {
+		const running = document
+			.getAnimations()
+			.filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity);
+		await Promise.allSettled(running.map((a) => a.finished));
+	});
 }
 
 export const mockSubject = (id: number) => ({

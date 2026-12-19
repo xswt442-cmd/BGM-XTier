@@ -4,6 +4,7 @@ import { pointerDrag, seedTierPage } from './fixtures';
 test('moves 20 unique items into tiers, leaves no ghost, and accepts a drag back into an empty pool', async ({
 	page,
 }) => {
+	test.setTimeout(60_000);
 	await seedTierPage(page, 20);
 	const unranked = page.getByTestId('unranked-zone');
 	const firstTier = page.getByTestId('tier-zone').first();
