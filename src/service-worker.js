@@ -40,7 +40,10 @@ self.addEventListener('fetch', (event) => {
 		event.respondWith(
 			fetch(request)
 				.then((res) => {
-					caches.open(CACHE).then((cache) => cache.put(request, res.clone()));
+					if (res.ok) {
+						const copy = res.clone();
+						caches.open(CACHE).then((cache) => cache.put(request, copy));
+					}
 					return res;
 				})
 				.catch(() => caches.match(request).then((hit) => hit || caches.match('/'))),
@@ -51,7 +54,7 @@ self.addEventListener('fetch', (event) => {
 	const cacheFirst =
 		url.pathname.startsWith('/_app/immutable/') ||
 		files.includes(url.pathname) ||
-		url.pathname === '/api/img/' ||
+		url.pathname === '/api/img' ||
 		toPrecache.includes(url.pathname);
 
 	if (cacheFirst) {

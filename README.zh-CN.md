@@ -30,9 +30,13 @@ Bangumi 动漫 Tier 排名工具。支持关键词搜索、按目录 ID / 用户
 ```bash
 pnpm install   # 安装依赖
 pnpm dev       # 本地开发 http://localhost:5173
+pnpm format:check # 检查格式
 pnpm check     # svelte-check 类型检查
+pnpm test:unit # 单元测试
 pnpm build     # 生产构建
 ```
+
+开发、验证和部署说明见 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)，模块边界见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
 
 ## 使用说明
 

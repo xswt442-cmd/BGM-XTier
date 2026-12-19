@@ -37,7 +37,7 @@ load-bearing, and it decides most of the "do not" rules below.
 - **API types are hand-maintained.** The official schema sits in gitignored
   `dev-docs/`, so there is no generator to lean on; sync the types by hand when an
   endpoint changes.
-- **Chinese and English messages stay in step** — nothing enforces it.
+- **Chinese and English messages stay in step** — `tests/unit/messages.test.ts` enforces key and placeholder parity.
 - **Drag and drop fails silently, so these hold:**
   - Never put a native `<button>` inside a dndzone item; that item stops dragging. Use
     `span[role="button"]` with keyboard handlers.

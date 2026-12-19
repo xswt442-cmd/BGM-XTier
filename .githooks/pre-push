@@ -12,8 +12,8 @@ if [ "$SKIP_PREPUSH" = "1" ]; then
 fi
 
 if ! command -v pnpm >/dev/null 2>&1; then
-	echo "[pre-push] 未找到 pnpm，跳过门禁" >&2
-	exit 0
+	echo "[pre-push] 未找到 pnpm，无法运行门禁" >&2
+	exit 1
 fi
 
 echo "[pre-push] pnpm check ..."

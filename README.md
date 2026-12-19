@@ -30,9 +30,13 @@ An anime tier-list builder for Bangumi. Search by keyword, load a Bangumi index 
 ```bash
 pnpm install   # install dependencies
 pnpm dev       # dev server at http://localhost:5173
+pnpm format:check # check formatting
 pnpm check     # svelte-check type checking
+pnpm test:unit # unit tests
 pnpm build     # production build
 ```
+
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for verification and deployment details, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for module boundaries.
 
 ## Usage
 
