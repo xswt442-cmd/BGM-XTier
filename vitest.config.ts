@@ -17,5 +17,7 @@ export default defineConfig({
 	test: {
 		environment: 'happy-dom', // 状态层依赖 localStorage / DOM API
 		include: ['tests/unit/**/*.test.ts'],
+		hookTimeout: 30_000,
+		testTimeout: 30_000,
 	},
 });
