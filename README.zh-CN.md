@@ -62,7 +62,7 @@ pnpm build     # 生产构建
 
 ## 部署
 
-日常开发使用 `dev` 分支。推送到 `main` 后，Cloudflare Workers Builds 自动构建并发布到 [bgm-xtier.xswt.fyi](https://bgm-xtier.xswt.fyi/)。
+日常开发使用 `dev` 分支。推送到 `main` 并通过 CI 后，GitHub Actions 触发 Cloudflare Workers Builds，自动发布到 [bgm-xtier.xswt.fyi](https://bgm-xtier.xswt.fyi/)。
 
 ## 许可证
 

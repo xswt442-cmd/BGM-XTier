@@ -62,7 +62,7 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for verification and deployment d
 
 ## Deployment
 
-Develop on `dev`. Pushing to `main` triggers Cloudflare Workers Builds and publishes to [bgm-xtier.xswt.fyi](https://bgm-xtier.xswt.fyi/).
+Develop on `dev`. After a push to `main` passes CI, GitHub Actions triggers Cloudflare Workers Builds to publish [bgm-xtier.xswt.fyi](https://bgm-xtier.xswt.fyi/).
 
 ## License
 

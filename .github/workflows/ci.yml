@@ -64,3 +64,25 @@ jobs:
             test-results/
           if-no-files-found: ignore
           retention-days: 14
+
+  publish:
+    name: Trigger Cloudflare Workers Build
+    needs: [verify, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Trigger production build for the current main branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CF_DEPLOY_HOOK: ${{ secrets.CF_DEPLOY_HOOK }}
+        shell: bash
+        run: |
+          # Deploy Hooks 构建分支最新提交，旧工作流重跑时不能替新提交触发部署。
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$head_sha" != "$GITHUB_SHA" ]]; then
+            echo "main has advanced. Skipping this superseded build."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 60 -X POST "${CF_DEPLOY_HOOK:?Missing CF_DEPLOY_HOOK}" |
+            jq -er 'select(.success and .result.branch == "main" and .result.worker == "bgm-xtier") | .result.build_uuid // empty'
