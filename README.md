@@ -1,6 +1,6 @@
 # BGM-XTier
 
-<p align="center"><img src="static/web-app-manifest-512x512.png" alt="BGM-XTier" width="72" height="72"></p>
+<p align="center"><img src="logo/bgm-xtier-logo-256.png" alt="BGM-XTier" width="72" height="72"></p>
 
 <p align="center">
   <a href="https://bgm-xtier.xswt.fyi/"><img src="static/og-cover.png" alt="BGM-XTier" width="100%"></a>

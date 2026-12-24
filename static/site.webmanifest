@@ -20,7 +20,7 @@
 		}
 	],
 	"theme_color": "#f97316",
-	"background_color": "#fff7ed",
+	"background_color": "#18121e",
 	"display": "standalone",
 	"prefer_related_applications": false,
 	"categories": ["entertainment", "utilities"]
