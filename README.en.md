@@ -1,10 +1,6 @@
-# BGM-XTier
-
 <p align="center"><img src="logo/bgm-xtier-logo-256.png" alt="BGM-XTier" width="72" height="72"></p>
 
-<p align="center">
-  <a href="https://bgm-xtier.xswt.fyi/"><img src="static/og-cover.png" alt="BGM-XTier" width="100%"></a>
-</p>
+<h1 align="center">BGM-XTier</h1>
 
 <p align="center">
   <a href="https://bgm-xtier.xswt.fyi/"><img src="https://img.shields.io/badge/Cloudflare-Live-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare"></a>
@@ -15,6 +11,10 @@
 <p align="center">An anime tier-list builder for Bangumi. All rankings stay in your browser — no account, no database.</p>
 
 <p align="center"><a href="README.md">简体中文</a> · <a href="https://bgm-xtier.xswt.fyi/">Live Demo</a></p>
+
+<p align="center">
+  <a href="https://bgm-xtier.xswt.fyi/"><img src="static/og-cover.png" alt="BGM-XTier" width="680"></a>
+</p>
 
 ## Features
 
@@ -77,4 +77,4 @@ Required repository secret: `CF_DEPLOY_HOOK` (no Cloudflare API token is needed 
 
 ## License
 
-[MIT](LICENSE) © 2026 xswt442-cmd
+[MIT](LICENSE)

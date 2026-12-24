@@ -1,10 +1,6 @@
-# BGM-XTier
-
 <p align="center"><img src="logo/bgm-xtier-logo-256.png" alt="BGM-XTier" width="72" height="72"></p>
 
-<p align="center">
-  <a href="https://bgm-xtier.xswt.fyi/"><img src="static/og-cover.png" alt="BGM-XTier" width="100%"></a>
-</p>
+<h1 align="center">BGM-XTier</h1>
 
 <p align="center">
   <a href="https://bgm-xtier.xswt.fyi/"><img src="https://img.shields.io/badge/Cloudflare-%E5%9C%A8%E7%BA%BF-F38020?logo=cloudflare&logoColor=white" alt="Cloudflare"></a>
@@ -15,6 +11,10 @@
 <p align="center">Bangumi 动漫 Tier 排名工具：数据留在浏览器本地，无账号、无数据库。</p>
 
 <p align="center"><a href="README.en.md">English</a> · <a href="https://bgm-xtier.xswt.fyi/">在线访问</a></p>
+
+<p align="center">
+  <a href="https://bgm-xtier.xswt.fyi/"><img src="static/og-cover.png" alt="BGM-XTier" width="680"></a>
+</p>
 
 ## 功能特性
 
@@ -77,4 +77,4 @@ pnpm build        # 生产构建
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 xswt442-cmd
+[MIT](LICENSE)
