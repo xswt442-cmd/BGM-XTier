@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { LEGACY_PRODUCTION_HOSTS, publicTierShareUrl } from '../../src/lib/config/site';
+import { SERVER_USER_AGENT, publicTierShareUrl } from '../../src/lib/config/site';
 
 describe('public site URLs', () => {
-	it('recognizes the previous custom domain for data migration', () => {
-		expect(LEGACY_PRODUCTION_HOSTS.has('bgm-xswtier.xswt.fyi')).toBe(true);
+	it('uses a production User-Agent for server proxy requests', () => {
+		expect(SERVER_USER_AGENT).toContain('BGM-XTier');
+		expect(SERVER_USER_AGENT).not.toContain('(dev)');
 	});
 
 	it('always builds portable tier links on the official origin', () => {

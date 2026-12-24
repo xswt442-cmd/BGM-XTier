@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { resolveProxiedTarget } from '$lib/utils/imageProxy';
+import { SERVER_USER_AGENT } from '$lib/config/site';
 
 // 封面图同源代理：lain CDN 不返回 CORS 头，浏览器端 html-to-image 无法跨域取字节，
 // PNG 导出会缺封面。此路由仅放行 allowlist 主机的 GET，透传 content-type，15s 超时。
@@ -13,7 +14,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	let res: Response;
 	try {
 		res = await fetch(target, {
-			headers: { 'User-Agent': 'BGM-XTier/1.0 (dev)' },
+			headers: { 'User-Agent': SERVER_USER_AGENT },
 			// 必须禁用重定向跟随：resolveProxiedTarget 只校验了首个 URL 的 host，
 			// follow 时上游（或其被污染的 CDN 配置）能用 302 把本代理变成任意地址的取字节工具。
 			// 目录封面是直链，无需重定向。

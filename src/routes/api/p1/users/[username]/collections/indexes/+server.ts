@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { SERVER_USER_AGENT } from '$lib/config/site';
 
 // p1 老 API（next.bgm.tv）不返回 CORS 头，浏览器直连会被挡。
 // 与同目录 /indexes 代理同构，转发的是「用户收藏的目录」——年度精选等
@@ -11,7 +12,7 @@ export const GET: RequestHandler = async ({ params, url, request }) => {
 	const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
 	const limit = Math.min(Math.max(1, Number(url.searchParams.get('limit')) || 20), MAX_LIMIT);
 
-	const headers: Record<string, string> = { 'User-Agent': 'BGM-XTier/1.0 (dev)' };
+	const headers: Record<string, string> = { 'User-Agent': SERVER_USER_AGENT };
 	const auth = request.headers.get('authorization');
 	if (auth) headers['Authorization'] = auth;
 
