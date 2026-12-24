@@ -7,7 +7,7 @@ load-bearing, and it decides most of the "do not" rules below.
 
 ## Workflow
 
-- Develop on `dev`. A push to `main` triggers `.github/workflows/deploy.yml`, which gates on `ci.yml` and deploys to Cloudflare Workers via `wrangler deploy`. Push `main` or run `pnpm run deploy` only when explicitly asked to publish.
+- Develop on `dev`. A push to `main` triggers `.github/workflows/deploy.yml`, which gates on `ci.yml` and triggers Cloudflare Workers Builds via `CF_DEPLOY_HOOK`. Push `main` or run `pnpm run deploy` only when explicitly asked to publish.
 - Commit subjects: capitalized type plus a Chinese summary (`Feat:`, `Fix:`, `Docs:`).
 - Commit with `git commit --only <paths>` — never `git add -A`.
 - Do not commit, push, or tag unless asked.

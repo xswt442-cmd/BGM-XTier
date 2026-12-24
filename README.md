@@ -71,9 +71,9 @@ pnpm build        # 生产构建
 
 ## 部署
 
-日常开发使用 `dev` 分支。推送到 `main` 后，`.github/workflows/deploy.yml` 会先调用 `ci.yml` 完成全量检查与 E2E，再通过 `wrangler deploy` 发布到 [bgm-xtier.xswt.fyi](https://bgm-xtier.xswt.fyi/) 并执行在线探活。
+日常开发使用 `dev` 分支。推送到 `main` 后，`.github/workflows/deploy.yml` 会先调用 `ci.yml` 完成全量检查与 E2E，再调用 `CF_DEPLOY_HOOK` 触发 Cloudflare Workers Builds 发布到 [bgm-xtier.xswt.fyi](https://bgm-xtier.xswt.fyi/)。
 
-部署工作流需要仓库 secrets：`CLOUDFLARE_API_TOKEN` 与 `CLOUDFLARE_ACCOUNT_ID`。
+部署工作流只需仓库 secret：`CF_DEPLOY_HOOK`（无需在 GitHub 中存放 Cloudflare API Token）。
 
 ## 许可证
 

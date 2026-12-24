@@ -71,9 +71,9 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for verification and deployment d
 
 ## Deployment
 
-Develop on `dev`. On push to `main`, `.github/workflows/deploy.yml` runs `ci.yml` as a gate, deploys via `wrangler deploy` to [bgm-xtier.xswt.fyi](https://bgm-xtier.xswt.fyi/), and probes the live endpoints.
+Develop on `dev`. On push to `main`, `.github/workflows/deploy.yml` runs `ci.yml` as a gate, then calls `CF_DEPLOY_HOOK` to trigger Cloudflare Workers Builds and publish to [bgm-xtier.xswt.fyi](https://bgm-xtier.xswt.fyi/).
 
-Required repository secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+Required repository secret: `CF_DEPLOY_HOOK` (no Cloudflare API token is needed in GitHub).
 
 ## License
 
