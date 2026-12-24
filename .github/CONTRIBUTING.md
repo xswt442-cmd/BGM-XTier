@@ -5,7 +5,7 @@
 - Keep dependencies, build outputs, generated files, and local scratch data out of Git (`node_modules/`, `.svelte-kit/`, `src/lib/paraglide/`, `testplace/`).
 - Run `pnpm format:check`, `pnpm lint`, `pnpm check`, and `pnpm test:unit` before submitting changes.
 - Also run `pnpm build` and `pnpm test:e2e` when changing layout, drag and drop, export, persistence, or core page flows.
-- Use commit subjects with a capitalized type plus a Chinese summary (for example, `Feat:`, `Fix:`, `Docs:`, `Chore:`).
+- Keep commits small and focused (one topic per commit). Use Conventional Commits in English only: `type(scope): summary` or `type: summary` (for example, `feat(tier): ...`, `fix(api): ...`, `docs(repo): ...`); do not use Chinese in commit messages.
 - Describe changes and actual verification results in your pull request, and state any skipped checks explicitly.
 - Report security issues privately as described in [SECURITY.md](SECURITY.md).
 
@@ -16,6 +16,6 @@
 - 不要提交依赖、构建产物、生成文件和本地临时记录（`node_modules/`、`.svelte-kit/`、`src/lib/paraglide/`、`testplace/`）。
 - 提交前运行 `pnpm format:check`、`pnpm lint`、`pnpm check` 和 `pnpm test:unit`。
 - 改动布局、拖拽、导出、持久化或核心页面流程时，再运行 `pnpm build` 和 `pnpm test:e2e`。
-- 提交信息使用首字母大写类型加中文摘要（例如 `Feat:`、`Fix:`、`Docs:`、`Chore:`）。
+- 保持小步提交（一次提交只处理一个主题）。提交信息统一使用英文 Conventional Commits：`type(scope): summary` 或 `type: summary`（例如 `feat(tier): ...`、`fix(api): ...`、`docs(repo): ...`），不要使用中文。
 - PR 中说明变更内容和实际通过的验证，未运行的检查明确写出原因。
 - 安全问题按 [SECURITY.md](SECURITY.md) 的说明私密报告。

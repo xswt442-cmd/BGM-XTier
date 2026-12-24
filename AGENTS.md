@@ -1,63 +1,34 @@
 # Agent guide
 
-BGM-XTier is an anime tier-list builder for Bangumi: load entries by keyword, index
-ID, or username, then drag them into tiers. Ranking data lives in the browser — there
-is no account, no database, and no application backend. That constraint is
-load-bearing, and it decides most of the "do not" rules below.
+BGM-XTier is a browser-local anime tier-list builder for Bangumi. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for module boundaries and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for setup and deployment.
 
 ## Workflow
 
-- Develop on `dev`. A push to `main` triggers `.github/workflows/deploy.yml`, which gates on `ci.yml` and triggers Cloudflare Workers Builds via `CF_DEPLOY_HOOK`. Push `main` or run `pnpm run deploy` only when explicitly asked to publish.
-- Commit subjects: capitalized type plus a Chinese summary (`Feat:`, `Fix:`, `Docs:`).
-- Commit with `git commit --only <paths>` — never `git add -A`.
-- Do not commit, push, or tag unless asked.
-- `testplace/` is ignored scratch data and is not tracked by Git.
+- Develop on `dev`. Pushing `main` triggers `.github/workflows/deploy.yml` (`ci.yml` gate + `CF_DEPLOY_HOOK`). Push `main` or run `pnpm run deploy` only when explicitly asked.
+- Keep commits small and focused (one topic per commit; do not bundle unrelated changes).
+- Use Conventional Commits in English only: `type(scope): summary` or `type: summary` (for example, `feat(tier): ...`, `fix(api): ...`, `docs(repo): ...`). Do not use Chinese in commit messages.
+- Stage and commit explicit paths (`git commit --only <paths>`); never `git add -A`. Do not commit, push, or tag unless asked.
+- Keep `testplace/` out of Git.
 
 ## Engineering
 
-- **Server code exists only to bypass CORS** (`src/routes/api/`): an image proxy (lain
-  CDN sends no CORS headers, and exports lose their covers without it), error
-  reporting, and a relay for the p1 API. These endpoints are stateless, hold no data,
-  and have no users. When another is needed, add a `+server.ts` — **do not introduce a
-  second runtime for them.**
-- **`localStorage` is the only source of truth.** Share links carry their entire
-  payload in the URL and never re-query the API, so a link keeps working without the
-  session that produced it. The serializer has two consumers — URL and JSON — and both
-  must be considered together.
-- **Layering is load-bearing.** `api/` goes through the shared client, never a bare
-  `fetch`: token injection and default request timeouts live there. `utils/` stays pure
-  — no runes, no imports from the state layer — because the serializer is called from
-  both the URL and the JSON paths.
-- **API types are hand-maintained.** Sync `src/lib/schemas/` by hand when an upstream endpoint changes.
-- **Chinese and English messages stay in step** — `tests/unit/messages.test.ts` enforces key and placeholder parity.
-- **Drag and drop fails silently, so these hold:**
-  - Never put a native `<button>` inside a dndzone item; that item stops dragging. Use
-    `span[role="button"]` with keyboard handlers.
-  - Item identity attributes belong to the zone's wrapper elements. Do not add a second
-    one inside the card — E2E counts them exactly.
-  - Shadow placeholders are filtered in the persistence layer, never in the drag
-    handlers, or real items are lost across containers.
-- **The visual system is three independent axes** — color, ambient VFX, interaction
-  feedback — freely combinable. Do not merge them.
-- **Offline is a design constraint**: fonts are self-hosted, never linked externally.
-- UI copy uses the name `BGM-XTier`; the Chinese term is 动漫, not 番剧.
-- Responsive is a requirement rather than a polish pass: multi-column on desktop,
-  drawer on tablet, single column on phone. Rounded corners and soft shadows, never
-  heavy black outlines.
-- **Do not add features freely.** This is a personal tool, and "your data stays in your
-  browser" is the reason it exists.
+- No account, database, or server persistence. `localStorage` is the sole source of truth, and share URLs carry full payloads (`src/lib/utils/tierSerialize.ts` serves both URL and JSON).
+- `src/routes/api/` is stateless CORS/error plumbing only; do not introduce a second runtime.
+- `src/lib/api/` must go through the shared client (token injection and timeouts). `src/lib/utils/` stays pure (no runes, no state imports). `src/lib/schemas/` is maintained by hand.
+- Keep `messages/en.json` and `messages/zh.json` in parity (`tests/unit/messages.test.ts`). UI brand name is `BGM-XTier`; the Chinese term is `动漫` (not `番剧`).
+- DnD invariants: never put a native `<button>` inside a dndzone item (use `span[role="button"]` with keyboard handlers); keep item identity attributes only on zone wrappers; filter shadow placeholders in persistence, never in drag handlers.
+- Keep the three visual axes (color, VFX, UI feedback) independent, fonts self-hosted for offline support, and layouts responsive (desktop / tablet / mobile).
+- Do not add unrequested features.
 
 ## Verify
 
 ```sh
+pnpm format:check
 pnpm lint
 pnpm check
 pnpm test:unit
-pnpm format:check
 pnpm build
 pnpm test:e2e
 ```
 
-- Static checks suffice for CSS and copy. Layout, drag and drop, persistence, and core
-  flows need E2E.
-- State what was skipped instead of implying it passed.
+Static checks suffice for CSS, copy, and docs. Layout, DnD, persistence, and core flows require E2E. State any skipped checks explicitly.
