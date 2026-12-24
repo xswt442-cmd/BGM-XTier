@@ -7,17 +7,12 @@ load-bearing, and it decides most of the "do not" rules below.
 
 ## Workflow
 
-- Develop on `dev`. A push to `main` deploys to Cloudflare Workers. Push `main` or run
-  `pnpm run deploy` only when explicitly asked to publish.
+- Develop on `dev`. A push to `main` triggers `.github/workflows/deploy.yml`, which gates on `ci.yml` and deploys to Cloudflare Workers via `wrangler deploy`. Push `main` or run `pnpm run deploy` only when explicitly asked to publish.
 - Commit subjects: capitalized type plus a Chinese summary (`Feat:`, `Fix:`, `Docs:`).
 - Commit with `git commit --only <paths>` — never `git add -A`.
 - Do not commit, push, or tag unless asked.
-- `testplace/` is ignored scratch (records, measurements, handoff notes), with
-  `WORKLOG.md` as the running log. Version control cannot show changes to it, so read
-  the tail rather than trusting `git status`.
-- Pre-push runs `pnpm check` and `pnpm test:unit` only. E2E and build belong to CI,
-  which is also the only gate that sees the real deployment artifact. A blocking hook
-  cannot host Playwright: its server teardown is unreliable and can stall the push.
+- `testplace/` is ignored scratch data and is not tracked by Git.
+- Pre-push runs `pnpm lint`, `pnpm check`, and `pnpm test:unit` only. E2E and build belong to CI, which is also the only gate that sees the real deployment artifact. A blocking hook cannot host Playwright reliably.
 
 ## Engineering
 
@@ -34,9 +29,7 @@ load-bearing, and it decides most of the "do not" rules below.
   `fetch`: token injection and default request timeouts live there. `utils/` stays pure
   — no runes, no imports from the state layer — because the serializer is called from
   both the URL and the JSON paths.
-- **API types are hand-maintained.** The official schema sits in gitignored
-  `dev-docs/`, so there is no generator to lean on; sync the types by hand when an
-  endpoint changes.
+- **API types are hand-maintained.** Sync `src/lib/schemas/` by hand when an upstream endpoint changes.
 - **Chinese and English messages stay in step** — `tests/unit/messages.test.ts` enforces key and placeholder parity.
 - **Drag and drop fails silently, so these hold:**
   - Never put a native `<button>` inside a dndzone item; that item stops dragging. Use
@@ -58,6 +51,7 @@ load-bearing, and it decides most of the "do not" rules below.
 ## Verify
 
 ```sh
+pnpm lint
 pnpm check
 pnpm test:unit
 pnpm format:check

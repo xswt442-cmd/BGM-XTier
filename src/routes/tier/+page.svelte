@@ -11,13 +11,6 @@
 	import ItemList from '$lib/components/ItemList.svelte';
 	import BulkMoveMenu from '$lib/components/BulkMoveMenu.svelte';
 	import { Button } from '$lib/components/ui/button';
-	import {
-		DropdownMenu,
-		DropdownMenuTrigger,
-		DropdownMenuItem,
-		DropdownMenuLabel,
-		DropdownMenuSeparator,
-	} from '$lib/components/ui/dropdown-menu';
 	import { Sheet, SheetClose, SheetTitle } from '$lib/components/ui/sheet';
 	import { tierData } from '$lib/states/tierData.svelte';
 	import { itemLoader } from '$lib/states/itemBatchLoader.svelte';
@@ -145,7 +138,7 @@
 	}
 	function handleTierFinalize(e: CustomEvent) {
 		tierData.tiers = e.detail.items.filter(
-			(t: Record<string, any>) => !t.isDndShadowItem && t.id !== SHADOW_PLACEHOLDER_ITEM_ID,
+			(t: Record<string, unknown>) => !t.isDndShadowItem && t.id !== SHADOW_PLACEHOLDER_ITEM_ID,
 		);
 		tierData.scheduleHistoryCommit();
 	}

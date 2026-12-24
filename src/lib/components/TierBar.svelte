@@ -30,12 +30,9 @@
 		showHint?: boolean;
 	} = $props();
 
-	let draftLabel = $state('');
+	// 默认跟随 title，编辑输入框时本地可写（Svelte 5 writable $derived）
+	let draftLabel = $derived(title);
 	let settingsOpen = $state(false);
-	// 仅当 title 变化时同步草稿（用户输入不触发，不会覆盖）
-	$effect(() => {
-		draftLabel = title;
-	});
 
 	// 自定义字号（rem）；null = 固定字号，不随字数缩放
 	let customSize = $state<number | null>(null);

@@ -11,7 +11,7 @@
 	let {
 		open = $bindable(),
 		onOpenChange,
-		class: className,
+		class: _className,
 		contentClass,
 		children,
 		content,

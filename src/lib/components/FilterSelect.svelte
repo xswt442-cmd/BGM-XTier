@@ -16,7 +16,7 @@
 	class="font-pixel h-10 w-full cursor-pointer appearance-none border-2 border-border bg-card px-2 py-1.5 text-[11px] leading-5 text-foreground outline-none"
 	bind:value
 >
-	{#each options as opt}
+	{#each options as opt (opt.value)}
 		<option value={opt.value}>{opt.label()}</option>
 	{/each}
 </select>
