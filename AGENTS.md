@@ -12,7 +12,6 @@ load-bearing, and it decides most of the "do not" rules below.
 - Commit with `git commit --only <paths>` — never `git add -A`.
 - Do not commit, push, or tag unless asked.
 - `testplace/` is ignored scratch data and is not tracked by Git.
-- Pre-push runs `pnpm lint`, `pnpm check`, and `pnpm test:unit` only. E2E and build belong to CI, which is also the only gate that sees the real deployment artifact. A blocking hook cannot host Playwright reliably.
 
 ## Engineering
 
