@@ -122,7 +122,7 @@ let persistTimer: ReturnType<typeof setTimeout> | undefined;
 // 配额溢出靠「回读比对」检测。比对含全量 stringify，为不拖累拖拽热路径
 // 改成 5s 间隔的脏检查（pagehide / 页面隐藏时同步强制校验一次）。
 let lastSnapshot: TierStore | undefined;
-let lastSerialized: string | undefined;
+let lastConfirmedSerialized: string | undefined;
 let dirtySinceVerify = false;
 
 function flushPersist() {
@@ -132,22 +132,26 @@ function flushPersist() {
 	persistTimer = undefined;
 	const next = cleanStore();
 	const serialized = JSON.stringify(next);
-	if (serialized === lastSerialized) return;
+	if (serialized === lastConfirmedSerialized) return;
 	lastSnapshot = next;
-	lastSerialized = serialized;
 	storage.set(next);
 	dirtySinceVerify = true;
+	verifyPersisted(serialized);
 }
 
-function verifyPersisted() {
-	if (!dirtySinceVerify || typeof localStorage === 'undefined' || !lastSnapshot) return;
+function verifyPersisted(precomputed?: string): boolean {
+	if (!dirtySinceVerify || typeof localStorage === 'undefined' || !lastSnapshot) return !storageWarning.active;
 	dirtySinceVerify = false;
-	if (localStorage.getItem(STORE_KEY) === JSON.stringify(lastSnapshot)) {
+	const expected = precomputed ?? JSON.stringify(lastSnapshot);
+	if (localStorage.getItem(STORE_KEY) === expected) {
+		lastConfirmedSerialized = expected;
 		storageWarning.clear();
-	} else {
-		console.warn('[tierData] persist verification failed (quota?)');
-		storageWarning.trigger();
+		return true;
 	}
+	lastConfirmedSerialized = undefined;
+	console.warn('[tierData] persist verification failed (quota?)');
+	storageWarning.trigger();
+	return false;
 }
 
 function flushPendingPersist() {
@@ -161,16 +165,16 @@ function schedulePersist() {
 	persistTimer = setTimeout(flushPersist, 300);
 }
 
-function persistNow() {
-	if (isDragging || hasShadowPlaceholders()) return;
+function persistNow(): boolean {
+	if (isDragging || hasShadowPlaceholders()) return false;
 	clearTimeout(persistTimer);
 	persistTimer = undefined;
 	const next = cleanStore();
+	const serialized = JSON.stringify(next);
 	lastSnapshot = next;
-	lastSerialized = JSON.stringify(next);
 	storage.set(next);
 	dirtySinceVerify = true;
-	verifyPersisted();
+	return verifyPersisted(serialized);
 }
 
 let persistInitialized = false;
@@ -190,7 +194,9 @@ if (typeof window !== 'undefined') {
 	document.addEventListener('visibilitychange', () => {
 		if (document.visibilityState === 'hidden') flushPendingPersist();
 	});
-	setInterval(verifyPersisted, 5000);
+	setInterval(() => {
+		verifyPersisted();
+	}, 5000);
 }
 
 $effect.root(() => {

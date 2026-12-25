@@ -240,9 +240,10 @@
 					tierData.loadStore(result.store);
 					itemLoader.clear();
 					itemLoader.seedLoaded(allSessionItems());
+					const saved = tierData.persistNow();
 					// 导入的会话以本地持久化为主，清掉分享 hash，避免刷新时被旧分享覆盖
 					replaceState(window.location.pathname + window.location.search, {});
-					statusMessage = m.import_success();
+					statusMessage = saved ? m.import_success() : m.import_save_failed();
 				} else if (result.reason === 'empty') {
 					statusMessage = m.import_empty();
 				} else {

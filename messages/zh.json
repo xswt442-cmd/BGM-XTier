@@ -248,6 +248,7 @@
 	"import_tier": "导入",
 	"importing": "正在导入…",
 	"import_success": "导入成功",
+	"import_save_failed": "已载入备份，但浏览器存储空间已满，刷新后可能丢失",
 	"import_failed": "导入失败：不是有效的 bgm-xtier 档位文件",
 	"import_empty": "导入失败：文件中没有档位",
 	"export_tier": "JSON（备份 / 再导入）",

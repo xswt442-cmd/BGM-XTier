@@ -248,6 +248,7 @@
 	"import_tier": "IMPORT",
 	"importing": "IMPORTING…",
 	"import_success": "Tier list imported",
+	"import_save_failed": "Backup loaded, but browser storage is full and changes may not persist on reload.",
 	"import_failed": "Could not import: not a valid bgm-xtier tier list.",
 	"import_empty": "Could not import: the file contains no tiers.",
 	"export_tier": "JSON (backup / re-import)",
