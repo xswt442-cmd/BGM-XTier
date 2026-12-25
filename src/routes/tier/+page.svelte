@@ -178,14 +178,12 @@
 		if (action) event.preventDefault();
 	}
 
-	/** 复制分享链接：序列化 → 写 hash（replaceState 不留历史）→ 剪贴板，超长给警告 */
+	/** 复制分享链接：序列化 → 剪贴板（不污染当前地址栏，避免后续刷新用旧快照覆盖新编辑） */
 	function copyShareLink() {
 		if (!hasSessionItems) return;
 		try {
 			const encoded = encodeURL(tierData.snapshot());
-			const route = `${window.location.pathname}#${SHARE_HASH_PREFIX}${encoded}`;
 			const shareUrl = publicTierShareUrl(window.location.pathname, encoded);
-			replaceState(route, {});
 			shareWarning = shareUrl.length > URL_MAX_LENGTH ? m.share_url_too_long({ length: shareUrl.length }) : '';
 			navigator.clipboard.writeText(shareUrl).then(
 				() => {
@@ -277,9 +275,14 @@
 	});
 
 	function saveDraft(exit = false) {
-		tierData.saveDraft();
+		const res = tierData.saveDraft();
+		if (!res.ok) {
+			statusMessage = m.draft_save_failed();
+			return false;
+		}
 		statusMessage = m.draft_saved();
 		if (exit) goto('/');
+		return true;
 	}
 
 	function clearAndExit() {
@@ -330,6 +333,8 @@
 			}
 			itemLoader.clear();
 			itemLoader.seedLoaded(allSessionItems());
+			tierData.persistNow();
+			replaceState(window.location.pathname, {});
 			return;
 		}
 		// 分享链接恢复：hash 优先于 index/user/source（payload 自带渲染数据，无需 API 反查）
@@ -359,9 +364,19 @@
 			tierData.loadStore(shared);
 			itemLoader.clear();
 			itemLoader.seedLoaded(allSessionItems());
+			tierData.persistNow();
+			replaceState(window.location.pathname, {});
 			return;
 		}
 		if (!index && !user && !source) {
+			// 裸路径 /tier（如从品味画像返回/定位条目，或消费完分享/草稿参数后的刷新）：
+			// 若本地已有会话（含空条目模板会话）则直接恢复，仅在无会话时退回首页。
+			const existing = allSessionItems();
+			const hasPersisted = typeof localStorage !== 'undefined' && localStorage.getItem('tierData-v2') !== null;
+			if (existing.length > 0 || hasPersisted) {
+				if (existing.length > 0) itemLoader.seedLoaded(existing);
+				return;
+			}
 			goto('/');
 			return;
 		}

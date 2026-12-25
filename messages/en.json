@@ -218,6 +218,7 @@
 	"save_draft_exit": "SAVE & EXIT",
 	"clear_exit": "CLEAR & EXIT",
 	"draft_saved": "Draft saved",
+	"draft_save_failed": "Failed to save draft: browser storage may be full. Free up space or export JSON.",
 	"save_tier": "SAVE TIER (SOON)",
 	"exporting_png": "GENERATING PNG…",
 	"export_png_success": "Image downloaded",

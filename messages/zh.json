@@ -218,6 +218,7 @@
 	"save_draft_exit": "暂存并退出",
 	"clear_exit": "清空并退出",
 	"draft_saved": "暂存成功",
+	"draft_save_failed": "暂存失败：浏览器存储空间可能已满，请释放空间或导出 JSON 备份",
 	"save_tier": "保存 Tier（暂未开放）",
 	"exporting_png": "正在生成 PNG…",
 	"export_png_success": "图片已下载",

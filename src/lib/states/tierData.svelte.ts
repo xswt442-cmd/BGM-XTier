@@ -77,6 +77,13 @@ function uniqueItems(list: ItemData[], seen = new Set<string>()): ItemData[] {
 	});
 }
 
+function hasShadowPlaceholders(sourceTiers = tiers, sourceCollection = collection): boolean {
+	if (sourceTiers.some((t) => t.id === SHADOW_PLACEHOLDER_ITEM_ID)) return true;
+	const hasShadowItem = (list: ItemData[]) =>
+		list.some((item) => item.isDndShadowItem || item.id === SHADOW_PLACEHOLDER_ITEM_ID);
+	return sourceTiers.some((t) => hasShadowItem(t.items)) || hasShadowItem(sourceCollection);
+}
+
 function cleanStore(sourceTiers = tiers, sourceCollection = collection): TierStore {
 	const seen = new Set<string>();
 	// 档位本身也可拖拽排序：拖拽中间态 e.detail.items 会含 shadow 占位档，持久化前过滤掉
@@ -97,6 +104,7 @@ function applyStore(store: TierStore) {
 }
 
 function transact(action: TierHistoryAction, mutation: () => void) {
+	isDragging = false;
 	clearTimeout(historyCommitTimer);
 	historyCommitTimer = undefined;
 	if (history.active) history.commit(cleanStore());
@@ -108,6 +116,7 @@ function transact(action: TierHistoryAction, mutation: () => void) {
 // 持久化去抖：拖拽悬停期间 consider 事件高频触发，全量深序列化 + 同步写盘会逐帧卡顿。
 // 变更只做依赖追踪并合并到 300ms trailing 写入；pagehide / 页面隐藏时立即 flush，
 // 保证「改完立刻刷新/关标签」不丢尾部数据。
+let isDragging = false;
 let persistTimer: ReturnType<typeof setTimeout> | undefined;
 // 写盘校验：svelte-persisted-store 内部会吞掉写盘异常（仅 console.error），
 // 配额溢出靠「回读比对」检测。比对含全量 stringify，为不拖累拖拽热路径
@@ -117,6 +126,7 @@ let dirtySinceVerify = false;
 
 function flushPersist() {
 	if (persistTimer === undefined) return;
+	if (isDragging || hasShadowPlaceholders()) return;
 	clearTimeout(persistTimer);
 	persistTimer = undefined;
 	storage.set((lastSnapshot = cleanStore()));
@@ -135,12 +145,17 @@ function verifyPersisted() {
 }
 
 function schedulePersist() {
+	if (isDragging || hasShadowPlaceholders()) return;
 	if (persistTimer !== undefined) return; // 已有排程：保持最早到期时间，持续编辑期间周期性落盘
 	persistTimer = setTimeout(flushPersist, 300);
 }
 
 function persistNow() {
-	flushPersist();
+	if (isDragging || hasShadowPlaceholders()) return;
+	clearTimeout(persistTimer);
+	persistTimer = undefined;
+	storage.set((lastSnapshot = cleanStore()));
+	dirtySinceVerify = true;
 	verifyPersisted();
 }
 
@@ -198,6 +213,9 @@ export const tierData = {
 		return historyDepth.future;
 	},
 	beginHistory(action: TierHistoryAction) {
+		isDragging = true;
+		clearTimeout(persistTimer);
+		persistTimer = undefined;
 		clearTimeout(historyCommitTimer);
 		history.begin(cleanStore(), action);
 	},
@@ -205,12 +223,16 @@ export const tierData = {
 		clearTimeout(historyCommitTimer);
 		historyCommitTimer = setTimeout(() => {
 			historyCommitTimer = undefined;
+			isDragging = false;
 			history.commit(cleanStore());
 			syncHistoryDepth();
+			schedulePersist();
 		}, 40);
 	},
+	persistNow,
 	resetHistory,
 	undo(): TierHistoryAction | null {
+		isDragging = false;
 		clearTimeout(historyCommitTimer);
 		historyCommitTimer = undefined;
 		if (history.active) history.commit(cleanStore());
@@ -220,6 +242,7 @@ export const tierData = {
 		return entry?.action ?? null;
 	},
 	redo(): TierHistoryAction | null {
+		isDragging = false;
 		clearTimeout(historyCommitTimer);
 		historyCommitTimer = undefined;
 		if (history.active) history.commit(cleanStore());
@@ -230,6 +253,7 @@ export const tierData = {
 	},
 	/** 新入口必须原子创建干净会话，避免旧排名串入。 */
 	startSession(items: ItemData[]) {
+		isDragging = false;
 		tiers = defaultTiers();
 		collection = uniqueItems(items);
 		resetHistory();
@@ -302,27 +326,41 @@ export const tierData = {
 	},
 	/** 整体载入一个会话快照（分享链接/导入恢复），内部再 cleanStore 兜底去重 */
 	loadStore(store: TierStore) {
+		isDragging = false;
 		applyStore(store);
 		resetHistory();
 	},
-	saveDraft() {
+	saveDraft(): { ok: true; savedAt: string } | { ok: false } {
 		const clean = cleanStore();
 		const savedAt = new Date().toISOString();
-		draft = { ...JSON.parse(JSON.stringify(clean)), savedAt };
-		draftStorage.set(draft);
-		if (typeof localStorage !== 'undefined' && localStorage.getItem(DRAFT_KEY) !== JSON.stringify(draft)) {
-			console.warn('[tierData] draft persist verification failed (quota?)');
+		const candidate: TierDraft = { ...JSON.parse(JSON.stringify(clean)), savedAt };
+		const serialized = JSON.stringify(candidate);
+		try {
+			draftStorage.set(candidate);
+			if (typeof localStorage !== 'undefined' && localStorage.getItem(DRAFT_KEY) !== serialized) {
+				draftStorage.set(draft);
+				console.warn('[tierData] draft persist verification failed (quota?)');
+				storageWarning.trigger();
+				return { ok: false };
+			}
+			draft = candidate;
+			storageWarning.clear();
+			return { ok: true, savedAt };
+		} catch (error) {
+			console.warn('[tierData] draft persist failed', error);
 			storageWarning.trigger();
+			return { ok: false };
 		}
-		return savedAt;
 	},
 	restoreDraft() {
 		if (!draft) return false;
+		isDragging = false;
 		applyStore(draft);
 		resetHistory();
 		return true;
 	},
 	clearSessionAndDraft() {
+		isDragging = false;
 		tiers = defaultTiers();
 		collection = [];
 		draft = null;
