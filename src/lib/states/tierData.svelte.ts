@@ -122,6 +122,7 @@ let persistTimer: ReturnType<typeof setTimeout> | undefined;
 // 配额溢出靠「回读比对」检测。比对含全量 stringify，为不拖累拖拽热路径
 // 改成 5s 间隔的脏检查（pagehide / 页面隐藏时同步强制校验一次）。
 let lastSnapshot: TierStore | undefined;
+let lastSerialized: string | undefined;
 let dirtySinceVerify = false;
 
 function flushPersist() {
@@ -129,7 +130,12 @@ function flushPersist() {
 	if (isDragging || hasShadowPlaceholders()) return;
 	clearTimeout(persistTimer);
 	persistTimer = undefined;
-	storage.set((lastSnapshot = cleanStore()));
+	const next = cleanStore();
+	const serialized = JSON.stringify(next);
+	if (serialized === lastSerialized) return;
+	lastSnapshot = next;
+	lastSerialized = serialized;
+	storage.set(next);
 	dirtySinceVerify = true;
 }
 
@@ -144,6 +150,11 @@ function verifyPersisted() {
 	}
 }
 
+function flushPendingPersist() {
+	flushPersist();
+	verifyPersisted();
+}
+
 function schedulePersist() {
 	if (isDragging || hasShadowPlaceholders()) return;
 	if (persistTimer !== undefined) return; // 已有排程：保持最早到期时间，持续编辑期间周期性落盘
@@ -154,22 +165,30 @@ function persistNow() {
 	if (isDragging || hasShadowPlaceholders()) return;
 	clearTimeout(persistTimer);
 	persistTimer = undefined;
-	storage.set((lastSnapshot = cleanStore()));
+	const next = cleanStore();
+	lastSnapshot = next;
+	lastSerialized = JSON.stringify(next);
+	storage.set(next);
 	dirtySinceVerify = true;
 	verifyPersisted();
 }
 
+let persistInitialized = false;
 $effect.root(() => {
 	$effect(() => {
 		void cleanStore(); // 只为建立响应式依赖；真正的深序列化推迟到合并后的 flush
+		if (!persistInitialized) {
+			persistInitialized = true;
+			return;
+		}
 		schedulePersist();
 	});
 });
 
 if (typeof window !== 'undefined') {
-	window.addEventListener('pagehide', persistNow);
+	window.addEventListener('pagehide', flushPendingPersist);
 	document.addEventListener('visibilitychange', () => {
-		if (document.visibilityState === 'hidden') persistNow();
+		if (document.visibilityState === 'hidden') flushPendingPersist();
 	});
 	setInterval(verifyPersisted, 5000);
 }

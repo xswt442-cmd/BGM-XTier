@@ -320,6 +320,12 @@
 		}
 	}
 
+	function scheduleReplaceUrl(url: string) {
+		setTimeout(() => {
+			replaceState(url, {});
+		}, 0);
+	}
+
 	// 首次进入：读 URL 参数 → 加载条目 → 分批入队
 	onMount(async () => {
 		const isDraft = page.url.searchParams.get('draft') === '1';
@@ -334,7 +340,7 @@
 			itemLoader.clear();
 			itemLoader.seedLoaded(allSessionItems());
 			tierData.persistNow();
-			replaceState(window.location.pathname, {});
+			scheduleReplaceUrl(window.location.pathname);
 			return;
 		}
 		// 分享链接恢复：hash 优先于 index/user/source（payload 自带渲染数据，无需 API 反查）
@@ -344,20 +350,18 @@
 			// 带 #state= 前缀但解码失败：坏链接。可见报错、留在本地会话，
 			// 并清掉坏 hash 防止刷新时重复触发。
 			shareError = true;
-			replaceState(window.location.pathname + window.location.search, {});
+			scheduleReplaceUrl(window.location.pathname + window.location.search);
 			return;
 		}
 		if (shared) {
 			// payload 会整体替换本地会话（含自动持久化的未导出成果）。
-			// 刷新/前进后退本页时静默恢复（与自动持久化基线行为一致）；
-			// 全新导航打开分享链接且本地已有会话时，覆盖前必须确认。
-			const navEntry = performance.getEntriesByType('navigation')[0] as { type?: string } | undefined;
-			const isReload = navEntry?.type === 'reload' || navEntry?.type === 'back_forward';
-			if (!isReload && allSessionItems().length > 0) {
+			// 已确认的载入会自动清掉 #state=；只要地址栏仍带 #state= 且本地有条目，
+			// 即视为尚未确认的分享链接（包括确认框打开时直接刷新页面）。
+			if (allSessionItems().length > 0) {
 				const replace = await askShareReplace(allSessionItems().length);
 				if (!replace) {
 					// 取消则清掉 hash，防止刷新时再次触发覆盖流程
-					replaceState(window.location.pathname + window.location.search, {});
+					scheduleReplaceUrl(window.location.pathname + window.location.search);
 					return;
 				}
 			}
@@ -365,7 +369,7 @@
 			itemLoader.clear();
 			itemLoader.seedLoaded(allSessionItems());
 			tierData.persistNow();
-			replaceState(window.location.pathname, {});
+			scheduleReplaceUrl(window.location.pathname);
 			return;
 		}
 		if (!index && !user && !source) {
