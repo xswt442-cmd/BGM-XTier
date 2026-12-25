@@ -75,9 +75,15 @@ test.describe('Tier undo and redo', () => {
 
 		await page.getByRole('button', { name: /add tier/i }).click();
 		await page.getByRole('button', { name: 'SHARE', exact: true }).click();
-		await expect(page).toHaveURL(/#state=/);
+		await expect(page).not.toHaveURL(/#state=/);
+		const firstLabel = page.getByTestId('tier-label-input').first();
+		await firstLabel.fill('AFTER_SHARE');
+		await firstLabel.blur();
+		await expect(firstLabel).toHaveValue('AFTER_SHARE');
+		await page.waitForTimeout(450);
 		await page.reload();
 		await expect(page.getByTestId('tier-bar')).toHaveCount(3);
+		await expect(page.getByTestId('tier-label-input').first()).toHaveValue('AFTER_SHARE');
 		await expect(page.getByTestId('undo-button')).toBeDisabled();
 	});
 

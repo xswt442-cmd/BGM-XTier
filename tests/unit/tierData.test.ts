@@ -69,9 +69,10 @@ describe('tierData state', () => {
 	it('草稿保存→变更→恢复→清除 全链路', () => {
 		tierData.startSession([makeItem(1)]);
 		tierData.addTier();
-		const savedAt = tierData.saveDraft();
-		expect(savedAt).toBeTruthy();
-		expect(tierData.draftSavedAt).toBe(savedAt);
+		const res = tierData.saveDraft();
+		expect(res.ok).toBe(true);
+		if (!res.ok) return;
+		expect(tierData.draftSavedAt).toBe(res.savedAt);
 
 		tierData.undo(); // 会话变回 5 档
 		expect(tierData.tiers).toHaveLength(5);
@@ -82,6 +83,33 @@ describe('tierData state', () => {
 		expect(tierData.hasDraft).toBe(false);
 		expect(tierData.collection).toHaveLength(0);
 		expect(tierData.tiers).toHaveLength(5);
+	});
+
+	it('saveDraft returns ok:false when localStorage write fails verification', () => {
+		tierData.startSession([makeItem(1)]);
+		const spy = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+			throw new DOMException('quota exceeded', 'QuotaExceededError');
+		});
+		try {
+			const res = tierData.saveDraft();
+			expect(res.ok).toBe(false);
+		} finally {
+			spy.mockRestore();
+		}
+	});
+
+	it('does not persist incomplete mid-drag snapshot when persistNow is called', () => {
+		tierData.startSession([makeItem(1)]);
+		tierData.persistNow();
+		const before = localStorage.getItem('tierData-v2');
+		expect(before).toBeTruthy();
+
+		tierData.beginHistory('move_item');
+		tierData.collection = []; // simulate item temporarily missing mid-drag
+		tierData.persistNow();
+		expect(localStorage.getItem('tierData-v2')).toBe(before);
+
+		tierData.restoreDraft(); // reset dragging state cleanly
 	});
 
 	it('moveItemsToTier 把选中条目移入目标档，其余留在未排名', () => {

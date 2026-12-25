@@ -59,8 +59,14 @@ test('refreshing a shared session restores silently without a dialog', async ({ 
 	await page.getByRole('button', { name: /load & replace/i }).click();
 	await expect(page.getByTestId('tier-label-input').first()).toHaveValue('SHARED');
 
-	// 刷新本页：静默恢复，不弹窗
+	// 刷新本页：已转为本地会话，地址栏不再保留 #state=，后续编辑不会被旧快照覆盖
+	await expect(page).not.toHaveURL(/#state=/);
+	const firstLabel = page.getByTestId('tier-label-input').first();
+	await firstLabel.fill('EDITED');
+	await firstLabel.blur();
+	await expect(firstLabel).toHaveValue('EDITED');
+	await page.waitForTimeout(450);
 	await page.reload();
-	await expect(page.getByTestId('tier-label-input').first()).toHaveValue('SHARED');
+	await expect(page.getByTestId('tier-label-input').first()).toHaveValue('EDITED');
 	await expect(page.getByRole('dialog')).toBeHidden();
 });
