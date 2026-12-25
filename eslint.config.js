@@ -6,16 +6,7 @@ import ts from 'typescript-eslint';
 
 export default [
 	{
-		ignores: [
-			'.svelte-kit/**',
-			'build/**',
-			'src/lib/paraglide/**',
-			'testplace/**',
-			'playwright-report/**',
-			'test-results/**',
-			'project.inlang/**',
-			'coverage/**',
-		],
+		ignores: ['.svelte-kit/**', 'build/**', 'src/lib/paraglide/**', 'testplace/**', 'project.inlang/**', 'coverage/**'],
 	},
 	js.configs.recommended,
 	...ts.configs.recommended,
