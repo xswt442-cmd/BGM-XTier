@@ -147,4 +147,50 @@ describe('tierData state', () => {
 		expect(tierData.collection.map((i) => i.bgm_id)).toEqual([1, 2]);
 		expect(tierData.tiers[0].items).toHaveLength(0);
 	});
+
+	it('unedited tab does not overwrite newer localStorage on pagehide or visibilitychange', async () => {
+		const windowListeners: Record<string, EventListener> = {};
+		const docListeners: Record<string, EventListener> = {};
+		const winSpy = vi.spyOn(window, 'addEventListener').mockImplementation((type, listener) => {
+			if (typeof listener === 'function') windowListeners[type] = listener;
+		});
+		const docSpy = vi.spyOn(document, 'addEventListener').mockImplementation((type, listener) => {
+			if (typeof listener === 'function') docListeners[type] = listener;
+		});
+		let fresh: Awaited<ReturnType<typeof freshTierData>>['tierData'];
+		try {
+			fresh = (await freshTierData()).tierData;
+		} finally {
+			winSpy.mockRestore();
+			docSpy.mockRestore();
+		}
+
+		const newerSnapshot = JSON.stringify({
+			version: 1,
+			tiers: [{ id: 't-new', label: 'NEWEST', color: 'var(--chart-1)', items: [makeItem(99)] }],
+			collectionTierItems: [],
+		});
+		localStorage.setItem('tierData-v2', newerSnapshot);
+
+		const origVisibility = Object.getOwnPropertyDescriptor(document, 'visibilityState');
+		Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+		try {
+			docListeners.visibilitychange?.(new Event('visibilitychange'));
+			windowListeners.pagehide?.(new Event('pagehide'));
+			expect(localStorage.getItem('tierData-v2')).toBe(newerSnapshot);
+		} finally {
+			if (origVisibility) {
+				Object.defineProperty(document, 'visibilityState', origVisibility);
+			} else {
+				delete (document as { visibilityState?: string }).visibilityState;
+			}
+		}
+
+		// After an edit in this tab, leaving should flush the pending write.
+		fresh.renameTier(fresh.tiers[0].id, 'EDITED');
+		await Promise.resolve();
+		windowListeners.pagehide?.(new Event('pagehide'));
+		const saved = JSON.parse(localStorage.getItem('tierData-v2') ?? '{}');
+		expect(saved.tiers?.some((t: { label: string }) => t.label === 'EDITED')).toBe(true);
+	});
 });

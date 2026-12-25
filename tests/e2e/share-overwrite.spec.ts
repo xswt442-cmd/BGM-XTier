@@ -70,3 +70,41 @@ test('refreshing a shared session restores silently without a dialog', async ({ 
 	await expect(page.getByTestId('tier-label-input').first()).toHaveValue('EDITED');
 	await expect(page.getByRole('dialog')).toBeHidden();
 });
+
+test('reloading while share confirmation dialog is open keeps requiring confirmation', async ({ page }) => {
+	await seedTierPage(page);
+	const shared = makeStore(1);
+	shared.tiers[0].label = 'SHARED';
+	const hash = shareHash(shared.tiers);
+
+	await openShareLink(page, hash);
+	await expect(page.getByRole('dialog')).toBeVisible();
+
+	await page.reload();
+	await expect(page.getByRole('dialog')).toBeVisible();
+	await page.getByRole('button', { name: /cancel/i }).click();
+	await expect(page.getByRole('dialog')).toBeHidden();
+	await expect(page.getByTestId('tier-label-input').first()).toHaveValue('A');
+	await expect(page).not.toHaveURL(/#state=/);
+});
+
+test('draft restore and silent share entry emit no page errors on mount', async ({ page }) => {
+	const pageErrors: string[] = [];
+	page.on('pageerror', (err) => pageErrors.push(err.message));
+
+	const draft = { ...makeStore(2), savedAt: new Date().toISOString() };
+	await page.goto('/');
+	await page.evaluate((data) => localStorage.setItem('bgmtier-draft-v1', JSON.stringify(data)), draft);
+	await page.goto('/tier?draft=1');
+	await expect(page.getByTestId('tier-bar')).toHaveCount(2);
+	await expect(page).toHaveURL(/\/tier$/);
+
+	await page.evaluate(() => localStorage.clear());
+	const shared = makeStore(1);
+	shared.tiers[0].label = 'SILENT';
+	await openShareLink(page, shareHash(shared.tiers));
+	await expect(page.getByTestId('tier-label-input').first()).toHaveValue('SILENT');
+	await expect(page).toHaveURL(/\/tier$/);
+
+	expect(pageErrors).toEqual([]);
+});
