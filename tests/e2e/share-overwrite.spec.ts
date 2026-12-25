@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import lzString from 'lz-string';
-import { makeStore, seedTierPage } from './fixtures';
+import { makeItem, makeStore, mockSubject, seedTierPage } from './fixtures';
 import type { TierDef } from '../../src/lib/schemas/item';
 
 const { compressToEncodedURIComponent } = lzString;
@@ -108,6 +108,35 @@ test('draft restore and silent share entry emit no page errors on mount', async 
 
 	expect(pageErrors).toEqual([]);
 });
+
+for (const source of ['index=123', 'user=demo']) {
+	test(`imported backup survives reload from ${source}`, async ({ page }) => {
+		await page.route('https://api.bgm.tv/v0/**', (route) => {
+			if (route.request().url().endsWith('/subjects/99')) return route.fulfill({ json: mockSubject(99) });
+			const item = source.startsWith('index=') ? { id: 99 } : { subject_id: 99 };
+			return route.fulfill({ json: { data: [item], total: 1 } });
+		});
+		await page.goto(`/tier?${source}`);
+		const pool = page.getByTestId('unranked-zone');
+		await expect(pool.locator('[data-item-id="subject:99"]')).toBeVisible();
+
+		const backup = makeStore(1);
+		backup.tiers[0].items.push(makeItem(2));
+		await page.locator('input[type="file"]').setInputFiles({
+			name: 'backup.json',
+			mimeType: 'application/json',
+			buffer: Buffer.from(JSON.stringify(backup)),
+		});
+		await expect(page).toHaveURL(/\/tier$/);
+		await page.reload();
+		await expect(page.getByTestId('tier-label-input').first()).toHaveValue('A');
+		await expect(page.getByTestId('tier-zone').first().locator('[data-item-id]')).toHaveAttribute(
+			'data-item-id',
+			'subject:2',
+		);
+		await expect(pool.locator('[data-item-id]')).toHaveAttribute('data-item-id', 'subject:1');
+	});
+}
 
 test('re-importing the same backup after freeing storage quota persists across reload', async ({ page }) => {
 	await seedTierPage(page);

@@ -77,6 +77,7 @@
 	// 分享链接带 #state= 前缀但解码失败（坏链接）
 	let shareError = $state(false);
 	let importing = $state(false);
+	let backupImported = false;
 	let importInput: HTMLInputElement | undefined = $state();
 	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 	// 分享覆盖确认：记录待载入 payload 的条目数，按钮回调用 Promise 交还 onMount 流程
@@ -238,11 +239,13 @@
 				const result = importJSON(String(reader.result ?? ''));
 				if (result.ok) {
 					tierData.loadStore(result.store);
+					backupImported = true;
+					loadError = false;
+					shareError = false;
 					itemLoader.clear();
 					itemLoader.seedLoaded(allSessionItems());
 					const saved = tierData.persistNow();
-					// 导入的会话以本地持久化为主，清掉分享 hash，避免刷新时被旧分享覆盖
-					replaceState(window.location.pathname + window.location.search, {});
+					replaceState(window.location.pathname, {});
 					statusMessage = saved ? m.import_success() : m.import_save_failed();
 				} else if (result.reason === 'empty') {
 					statusMessage = m.import_empty();
@@ -400,6 +403,8 @@
 		} else if (user) {
 			identities = await fetchUserCollection(user);
 		}
+		// 备份已接管会话，忽略导入前发出的目录或收藏请求。
+		if (backupImported) return;
 		if (!identities || identities.length === 0) {
 			if (!identities) loadError = true;
 			return;
