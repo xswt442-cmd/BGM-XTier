@@ -193,4 +193,32 @@ describe('tierData state', () => {
 		const saved = JSON.parse(localStorage.getItem('tierData-v2') ?? '{}');
 		expect(saved.tiers?.some((t: { label: string }) => t.label === 'EDITED')).toBe(true);
 	});
+
+	it('allows re-saving the exact same backup after quota failure is cleared', async () => {
+		const { storageWarning } = await import('$lib/states/storageWarning.svelte');
+		tierData.startSession([makeItem(1)]);
+		expect(tierData.persistNow()).toBe(true);
+		const baseline = localStorage.getItem('tierData-v2');
+		expect(baseline).toBeTruthy();
+
+		const targetId = tierData.tiers[0].id;
+		const failing = vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+			throw new DOMException('quota exceeded', 'QuotaExceededError');
+		});
+		try {
+			tierData.renameTier(targetId, 'QUOTA_EDIT');
+			expect(tierData.persistNow()).toBe(false);
+			expect(storageWarning.active).toBe(true);
+			expect(localStorage.getItem('tierData-v2')).toBe(baseline);
+		} finally {
+			failing.mockRestore();
+		}
+
+		const backup = tierData.snapshot();
+		tierData.loadStore(backup);
+		expect(tierData.persistNow()).toBe(true);
+		expect(storageWarning.active).toBe(false);
+		const saved = JSON.parse(localStorage.getItem('tierData-v2') ?? '{}');
+		expect(saved.tiers?.[0]?.label).toBe('QUOTA_EDIT');
+	});
 });

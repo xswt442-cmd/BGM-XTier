@@ -108,3 +108,68 @@ test('draft restore and silent share entry emit no page errors on mount', async 
 
 	expect(pageErrors).toEqual([]);
 });
+
+test('re-importing the same backup after freeing storage quota persists across reload', async ({ page }) => {
+	await seedTierPage(page);
+	await expect(page.getByTestId('tier-label-input').first()).toHaveValue('A');
+
+	const longLabel = 'QUOTA_RECOVERY_BACKUP_LONG_LABEL_1234567890';
+	const backup = makeStore(3);
+	backup.tiers[0].label = longLabel;
+	const backupJson = JSON.stringify(backup);
+
+	// Fill localStorage until the browser hits its real QuotaExceededError boundary.
+	await page.evaluate(() => {
+		const chunk = 'x'.repeat(1024 * 256);
+		let buf = '';
+		try {
+			while (true) {
+				buf += chunk;
+				localStorage.setItem('__quota_filler__', buf);
+			}
+		} catch {
+			// Pad down to single characters so a slightly longer label truly hits QuotaExceededError.
+			let padIdx = 0;
+			for (const size of [1024 * 16, 1024, 64, 16, 1]) {
+				const small = 'y'.repeat(size);
+				for (let i = 0; i < 1024; i++) {
+					try {
+						localStorage.setItem(`__quota_pad_${padIdx++}`, small);
+					} catch {
+						break;
+					}
+				}
+			}
+		}
+	});
+
+	// Edit while full: UI updates, persisted store stays at 'A'.
+	const firstLabel = page.getByTestId('tier-label-input').first();
+	await firstLabel.fill(longLabel);
+	await firstLabel.blur();
+	await page.waitForTimeout(450);
+	const storedAfterEdit = await page.evaluate(() => JSON.parse(localStorage.getItem('tierData-v2') ?? '{}'));
+	expect(storedAfterEdit.tiers?.[0]?.label).toBe('A');
+
+	// Import same backup while still full: must warn/keep 'A' in storage.
+	const fileInput = page.locator('input[type="file"]');
+	await fileInput.setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backupJson) });
+	await expect(page.getByText(/storage is full|存储空间已满/).first()).toBeVisible();
+	const storedWhileFull = await page.evaluate(() => JSON.parse(localStorage.getItem('tierData-v2') ?? '{}'));
+	expect(storedWhileFull.tiers?.[0]?.label).toBe('A');
+
+	// Free filler space and re-import the exact same backup in the same tab.
+	await page.evaluate(() => {
+		for (const key of Object.keys(localStorage)) {
+			if (key.startsWith('__quota_')) localStorage.removeItem(key);
+		}
+	});
+	await fileInput.setInputFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(backupJson) });
+	await expect(page.getByText(/imported|导入成功/).first()).toBeVisible();
+
+	const storedAfterFree = await page.evaluate(() => JSON.parse(localStorage.getItem('tierData-v2') ?? '{}'));
+	expect(storedAfterFree.tiers?.[0]?.label).toBe(longLabel);
+
+	await page.reload();
+	await expect(page.getByTestId('tier-label-input').first()).toHaveValue(longLabel);
+});
